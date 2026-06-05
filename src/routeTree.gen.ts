@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedSpRouteImport } from './routes/_authenticated/sp'
 import { Route as AuthenticatedRevisiPresensiRouteImport } from './routes/_authenticated/revisi-presensi'
 import { Route as AuthenticatedPresensiRouteImport } from './routes/_authenticated/presensi'
 import { Route as AuthenticatedMasterRouteImport } from './routes/_authenticated/master'
@@ -34,6 +35,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedSpRoute = AuthenticatedSpRouteImport.update({
+  id: '/sp',
+  path: '/sp',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedRevisiPresensiRoute =
   AuthenticatedRevisiPresensiRouteImport.update({
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/master': typeof AuthenticatedMasterRoute
   '/presensi': typeof AuthenticatedPresensiRoute
   '/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
+  '/sp': typeof AuthenticatedSpRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/master': typeof AuthenticatedMasterRoute
   '/presensi': typeof AuthenticatedPresensiRoute
   '/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
+  '/sp': typeof AuthenticatedSpRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/_authenticated/master': typeof AuthenticatedMasterRoute
   '/_authenticated/presensi': typeof AuthenticatedPresensiRoute
   '/_authenticated/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
+  '/_authenticated/sp': typeof AuthenticatedSpRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
     | '/master'
     | '/presensi'
     | '/revisi-presensi'
+    | '/sp'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/master'
     | '/presensi'
     | '/revisi-presensi'
+    | '/sp'
   id:
     | '__root__'
     | '/'
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/_authenticated/master'
     | '/_authenticated/presensi'
     | '/_authenticated/revisi-presensi'
+    | '/_authenticated/sp'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -185,6 +197,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/sp': {
+      id: '/_authenticated/sp'
+      path: '/sp'
+      fullPath: '/sp'
+      preLoaderRoute: typeof AuthenticatedSpRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/revisi-presensi': {
       id: '/_authenticated/revisi-presensi'
@@ -254,6 +273,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMasterRoute: typeof AuthenticatedMasterRoute
   AuthenticatedPresensiRoute: typeof AuthenticatedPresensiRoute
   AuthenticatedRevisiPresensiRoute: typeof AuthenticatedRevisiPresensiRoute
+  AuthenticatedSpRoute: typeof AuthenticatedSpRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -265,6 +285,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMasterRoute: AuthenticatedMasterRoute,
   AuthenticatedPresensiRoute: AuthenticatedPresensiRoute,
   AuthenticatedRevisiPresensiRoute: AuthenticatedRevisiPresensiRoute,
+  AuthenticatedSpRoute: AuthenticatedSpRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
