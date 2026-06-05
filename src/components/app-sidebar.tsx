@@ -7,6 +7,7 @@ import {
   Database,
   LogOut,
   GraduationCap,
+  FileBarChart,
 } from "lucide-react";
 import {
   Sidebar,
@@ -27,6 +28,7 @@ import { toast } from "sonner";
 const items = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Presensi", url: "/presensi", icon: CalendarCheck },
+  { title: "Laporan Presensi", url: "/laporan-presensi", icon: FileBarChart },
   { title: "KBM", url: "/kbm", icon: BookOpen },
   { title: "Master Data", url: "/master", icon: Users },
   { title: "Impor Backup", url: "/import", icon: Database },
