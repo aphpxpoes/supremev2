@@ -10,6 +10,7 @@ import {
   FileBarChart,
   Clock,
   AlertTriangle,
+  CalendarDays,
 } from "lucide-react";
 import {
   Sidebar,
@@ -34,6 +35,7 @@ const items = [
   { title: "Revisi Presensi", url: "/revisi-presensi", icon: FileBarChart },
   { title: "Keterlambatan", url: "/keterlambatan", icon: Clock },
   { title: "Surat Peringatan", url: "/sp", icon: AlertTriangle },
+  { title: "Jadwal Pelajaran", url: "/jadwal", icon: CalendarDays },
   { title: "KBM", url: "/kbm", icon: BookOpen },
   { title: "Master Data", url: "/master", icon: Users },
   { title: "Impor Backup", url: "/import", icon: Database },
