@@ -29,6 +29,7 @@ const items = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Presensi", url: "/presensi", icon: CalendarCheck },
   { title: "Laporan Presensi", url: "/laporan-presensi", icon: FileBarChart },
+  { title: "Revisi Presensi", url: "/revisi-presensi", icon: FileBarChart },
   { title: "KBM", url: "/kbm", icon: BookOpen },
   { title: "Master Data", url: "/master", icon: Users },
   { title: "Impor Backup", url: "/import", icon: Database },
