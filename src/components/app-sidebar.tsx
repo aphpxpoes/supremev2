@@ -14,6 +14,7 @@ import {
   FolderOpen,
   UserCheck,
   Library,
+  Mail,
 } from "lucide-react";
 import {
   Sidebar,
@@ -42,6 +43,7 @@ const items = [
   { title: "Berkas Pembelajaran", url: "/berkas", icon: FolderOpen },
   { title: "Izin Guru", url: "/guru-izin", icon: UserCheck },
   { title: "Perpustakaan", url: "/perpus", icon: Library },
+  { title: "Persuratan", url: "/persuratan", icon: Mail },
   { title: "KBM", url: "/kbm", icon: BookOpen },
   { title: "Master Data", url: "/master", icon: Users },
   { title: "Impor Backup", url: "/import", icon: Database },
