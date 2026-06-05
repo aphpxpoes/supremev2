@@ -9,6 +9,7 @@ import {
   GraduationCap,
   FileBarChart,
   Clock,
+  AlertTriangle,
 } from "lucide-react";
 import {
   Sidebar,
@@ -32,6 +33,7 @@ const items = [
   { title: "Laporan Presensi", url: "/laporan-presensi", icon: FileBarChart },
   { title: "Revisi Presensi", url: "/revisi-presensi", icon: FileBarChart },
   { title: "Keterlambatan", url: "/keterlambatan", icon: Clock },
+  { title: "Surat Peringatan", url: "/sp", icon: AlertTriangle },
   { title: "KBM", url: "/kbm", icon: BookOpen },
   { title: "Master Data", url: "/master", icon: Users },
   { title: "Impor Backup", url: "/import", icon: Database },
