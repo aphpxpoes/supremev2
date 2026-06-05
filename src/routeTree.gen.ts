@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedPresensiRouteImport } from './routes/_authenticated/presensi'
 import { Route as AuthenticatedMasterRouteImport } from './routes/_authenticated/master'
+import { Route as AuthenticatedLaporanPresensiRouteImport } from './routes/_authenticated/laporan-presensi'
 import { Route as AuthenticatedKbmRouteImport } from './routes/_authenticated/kbm'
 import { Route as AuthenticatedImportRouteImport } from './routes/_authenticated/import'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -42,6 +43,12 @@ const AuthenticatedMasterRoute = AuthenticatedMasterRouteImport.update({
   path: '/master',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedLaporanPresensiRoute =
+  AuthenticatedLaporanPresensiRouteImport.update({
+    id: '/laporan-presensi',
+    path: '/laporan-presensi',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedKbmRoute = AuthenticatedKbmRouteImport.update({
   id: '/kbm',
   path: '/kbm',
@@ -64,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/import': typeof AuthenticatedImportRoute
   '/kbm': typeof AuthenticatedKbmRoute
+  '/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
   '/master': typeof AuthenticatedMasterRoute
   '/presensi': typeof AuthenticatedPresensiRoute
 }
@@ -73,6 +81,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/import': typeof AuthenticatedImportRoute
   '/kbm': typeof AuthenticatedKbmRoute
+  '/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
   '/master': typeof AuthenticatedMasterRoute
   '/presensi': typeof AuthenticatedPresensiRoute
 }
@@ -84,6 +93,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/import': typeof AuthenticatedImportRoute
   '/_authenticated/kbm': typeof AuthenticatedKbmRoute
+  '/_authenticated/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
   '/_authenticated/master': typeof AuthenticatedMasterRoute
   '/_authenticated/presensi': typeof AuthenticatedPresensiRoute
 }
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/import'
     | '/kbm'
+    | '/laporan-presensi'
     | '/master'
     | '/presensi'
   fileRoutesByTo: FileRoutesByTo
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/import'
     | '/kbm'
+    | '/laporan-presensi'
     | '/master'
     | '/presensi'
   id:
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/import'
     | '/_authenticated/kbm'
+    | '/_authenticated/laporan-presensi'
     | '/_authenticated/master'
     | '/_authenticated/presensi'
   fileRoutesById: FileRoutesById
@@ -161,6 +174,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMasterRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/laporan-presensi': {
+      id: '/_authenticated/laporan-presensi'
+      path: '/laporan-presensi'
+      fullPath: '/laporan-presensi'
+      preLoaderRoute: typeof AuthenticatedLaporanPresensiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/kbm': {
       id: '/_authenticated/kbm'
       path: '/kbm'
@@ -189,6 +209,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedImportRoute: typeof AuthenticatedImportRoute
   AuthenticatedKbmRoute: typeof AuthenticatedKbmRoute
+  AuthenticatedLaporanPresensiRoute: typeof AuthenticatedLaporanPresensiRoute
   AuthenticatedMasterRoute: typeof AuthenticatedMasterRoute
   AuthenticatedPresensiRoute: typeof AuthenticatedPresensiRoute
 }
@@ -197,6 +218,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedImportRoute: AuthenticatedImportRoute,
   AuthenticatedKbmRoute: AuthenticatedKbmRoute,
+  AuthenticatedLaporanPresensiRoute: AuthenticatedLaporanPresensiRoute,
   AuthenticatedMasterRoute: AuthenticatedMasterRoute,
   AuthenticatedPresensiRoute: AuthenticatedPresensiRoute,
 }
@@ -212,3 +234,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
