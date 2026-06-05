@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { GraduationCap } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
+  ssr: false,
   head: () => ({
     meta: [
       { title: "Masuk — SUPREME XPOES" },
