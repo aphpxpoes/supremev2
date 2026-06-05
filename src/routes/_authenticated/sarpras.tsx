@@ -264,7 +264,7 @@ function PengajuanPane() {
   const { data } = useSuspenseQuery({
     queryKey: ["sarpras-pengajuan", status],
     queryFn: () => fetchFn({ data: { status } }),
-  } as any);
+  }) as { data: any[] };
   const qc = useQueryClient();
   const delFn = useServerFn(deletePengajuan);
   const del = useMutation({
