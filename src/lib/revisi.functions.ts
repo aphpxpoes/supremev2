@@ -131,6 +131,12 @@ export const decideRevision = createServerFn({ method: "POST" })
           .eq("id", req.attendance_detail_id);
       } else {
         await supabase.from("attendance_details").insert({
+          attendance_record_id: recordId!,
+          student_id: req.student_id!,
+          status: req.requested_status,
+        });
+      }
+        await supabase.from("attendance_details").insert({
           attendance_record_id: recordId,
           student_id: req.student_id,
           status: req.requested_status,
