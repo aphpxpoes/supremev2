@@ -13,6 +13,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedPresensiRouteImport } from './routes/_authenticated/presensi'
+import { Route as AuthenticatedKbmRouteImport } from './routes/_authenticated/kbm'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 
 const AuthRoute = AuthRouteImport.update({
@@ -34,6 +35,11 @@ const AuthenticatedPresensiRoute = AuthenticatedPresensiRouteImport.update({
   path: '/presensi',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedKbmRoute = AuthenticatedKbmRouteImport.update({
+  id: '/kbm',
+  path: '/kbm',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -44,12 +50,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/kbm': typeof AuthenticatedKbmRoute
   '/presensi': typeof AuthenticatedPresensiRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/kbm': typeof AuthenticatedKbmRoute
   '/presensi': typeof AuthenticatedPresensiRoute
 }
 export interface FileRoutesById {
@@ -58,19 +66,21 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/kbm': typeof AuthenticatedKbmRoute
   '/_authenticated/presensi': typeof AuthenticatedPresensiRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/dashboard' | '/presensi'
+  fullPaths: '/' | '/auth' | '/dashboard' | '/kbm' | '/presensi'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/dashboard' | '/presensi'
+  to: '/' | '/auth' | '/dashboard' | '/kbm' | '/presensi'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/dashboard'
+    | '/_authenticated/kbm'
     | '/_authenticated/presensi'
   fileRoutesById: FileRoutesById
 }
@@ -110,6 +120,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPresensiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/kbm': {
+      id: '/_authenticated/kbm'
+      path: '/kbm'
+      fullPath: '/kbm'
+      preLoaderRoute: typeof AuthenticatedKbmRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -122,11 +139,13 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedKbmRoute: typeof AuthenticatedKbmRoute
   AuthenticatedPresensiRoute: typeof AuthenticatedPresensiRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedKbmRoute: AuthenticatedKbmRoute,
   AuthenticatedPresensiRoute: AuthenticatedPresensiRoute,
 }
 
