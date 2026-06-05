@@ -13,6 +13,7 @@ import {
   CalendarDays,
   FolderOpen,
   UserCheck,
+  Library,
 } from "lucide-react";
 import {
   Sidebar,
@@ -40,6 +41,7 @@ const items = [
   { title: "Jadwal Pelajaran", url: "/jadwal", icon: CalendarDays },
   { title: "Berkas Pembelajaran", url: "/berkas", icon: FolderOpen },
   { title: "Izin Guru", url: "/guru-izin", icon: UserCheck },
+  { title: "Perpustakaan", url: "/perpus", icon: Library },
   { title: "KBM", url: "/kbm", icon: BookOpen },
   { title: "Master Data", url: "/master", icon: Users },
   { title: "Impor Backup", url: "/import", icon: Database },

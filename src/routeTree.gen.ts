@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedSpRouteImport } from './routes/_authenticated/sp'
 import { Route as AuthenticatedRevisiPresensiRouteImport } from './routes/_authenticated/revisi-presensi'
 import { Route as AuthenticatedPresensiRouteImport } from './routes/_authenticated/presensi'
+import { Route as AuthenticatedPerpusRouteImport } from './routes/_authenticated/perpus'
 import { Route as AuthenticatedMasterRouteImport } from './routes/_authenticated/master'
 import { Route as AuthenticatedLaporanPresensiRouteImport } from './routes/_authenticated/laporan-presensi'
 import { Route as AuthenticatedKeterlambatanRouteImport } from './routes/_authenticated/keterlambatan'
@@ -53,6 +54,11 @@ const AuthenticatedRevisiPresensiRoute =
 const AuthenticatedPresensiRoute = AuthenticatedPresensiRouteImport.update({
   id: '/presensi',
   path: '/presensi',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPerpusRoute = AuthenticatedPerpusRouteImport.update({
+  id: '/perpus',
+  path: '/perpus',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMasterRoute = AuthenticatedMasterRouteImport.update({
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/keterlambatan': typeof AuthenticatedKeterlambatanRoute
   '/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
   '/master': typeof AuthenticatedMasterRoute
+  '/perpus': typeof AuthenticatedPerpusRoute
   '/presensi': typeof AuthenticatedPresensiRoute
   '/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
   '/sp': typeof AuthenticatedSpRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/keterlambatan': typeof AuthenticatedKeterlambatanRoute
   '/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
   '/master': typeof AuthenticatedMasterRoute
+  '/perpus': typeof AuthenticatedPerpusRoute
   '/presensi': typeof AuthenticatedPresensiRoute
   '/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
   '/sp': typeof AuthenticatedSpRoute
@@ -149,6 +157,7 @@ export interface FileRoutesById {
   '/_authenticated/keterlambatan': typeof AuthenticatedKeterlambatanRoute
   '/_authenticated/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
   '/_authenticated/master': typeof AuthenticatedMasterRoute
+  '/_authenticated/perpus': typeof AuthenticatedPerpusRoute
   '/_authenticated/presensi': typeof AuthenticatedPresensiRoute
   '/_authenticated/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
   '/_authenticated/sp': typeof AuthenticatedSpRoute
@@ -167,6 +176,7 @@ export interface FileRouteTypes {
     | '/keterlambatan'
     | '/laporan-presensi'
     | '/master'
+    | '/perpus'
     | '/presensi'
     | '/revisi-presensi'
     | '/sp'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
     | '/keterlambatan'
     | '/laporan-presensi'
     | '/master'
+    | '/perpus'
     | '/presensi'
     | '/revisi-presensi'
     | '/sp'
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/_authenticated/keterlambatan'
     | '/_authenticated/laporan-presensi'
     | '/_authenticated/master'
+    | '/_authenticated/perpus'
     | '/_authenticated/presensi'
     | '/_authenticated/revisi-presensi'
     | '/_authenticated/sp'
@@ -253,6 +265,13 @@ declare module '@tanstack/react-router' {
       path: '/presensi'
       fullPath: '/presensi'
       preLoaderRoute: typeof AuthenticatedPresensiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/perpus': {
+      id: '/_authenticated/perpus'
+      path: '/perpus'
+      fullPath: '/perpus'
+      preLoaderRoute: typeof AuthenticatedPerpusRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master': {
@@ -331,6 +350,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedKeterlambatanRoute: typeof AuthenticatedKeterlambatanRoute
   AuthenticatedLaporanPresensiRoute: typeof AuthenticatedLaporanPresensiRoute
   AuthenticatedMasterRoute: typeof AuthenticatedMasterRoute
+  AuthenticatedPerpusRoute: typeof AuthenticatedPerpusRoute
   AuthenticatedPresensiRoute: typeof AuthenticatedPresensiRoute
   AuthenticatedRevisiPresensiRoute: typeof AuthenticatedRevisiPresensiRoute
   AuthenticatedSpRoute: typeof AuthenticatedSpRoute
@@ -346,6 +366,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedKeterlambatanRoute: AuthenticatedKeterlambatanRoute,
   AuthenticatedLaporanPresensiRoute: AuthenticatedLaporanPresensiRoute,
   AuthenticatedMasterRoute: AuthenticatedMasterRoute,
+  AuthenticatedPerpusRoute: AuthenticatedPerpusRoute,
   AuthenticatedPresensiRoute: AuthenticatedPresensiRoute,
   AuthenticatedRevisiPresensiRoute: AuthenticatedRevisiPresensiRoute,
   AuthenticatedSpRoute: AuthenticatedSpRoute,
@@ -362,3 +383,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
