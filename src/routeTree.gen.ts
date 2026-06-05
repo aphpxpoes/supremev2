@@ -16,6 +16,7 @@ import { Route as AuthenticatedRevisiPresensiRouteImport } from './routes/_authe
 import { Route as AuthenticatedPresensiRouteImport } from './routes/_authenticated/presensi'
 import { Route as AuthenticatedMasterRouteImport } from './routes/_authenticated/master'
 import { Route as AuthenticatedLaporanPresensiRouteImport } from './routes/_authenticated/laporan-presensi'
+import { Route as AuthenticatedKeterlambatanRouteImport } from './routes/_authenticated/keterlambatan'
 import { Route as AuthenticatedKbmRouteImport } from './routes/_authenticated/kbm'
 import { Route as AuthenticatedImportRouteImport } from './routes/_authenticated/import'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -56,6 +57,12 @@ const AuthenticatedLaporanPresensiRoute =
     path: '/laporan-presensi',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedKeterlambatanRoute =
+  AuthenticatedKeterlambatanRouteImport.update({
+    id: '/keterlambatan',
+    path: '/keterlambatan',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedKbmRoute = AuthenticatedKbmRouteImport.update({
   id: '/kbm',
   path: '/kbm',
@@ -78,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/import': typeof AuthenticatedImportRoute
   '/kbm': typeof AuthenticatedKbmRoute
+  '/keterlambatan': typeof AuthenticatedKeterlambatanRoute
   '/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
   '/master': typeof AuthenticatedMasterRoute
   '/presensi': typeof AuthenticatedPresensiRoute
@@ -89,6 +97,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/import': typeof AuthenticatedImportRoute
   '/kbm': typeof AuthenticatedKbmRoute
+  '/keterlambatan': typeof AuthenticatedKeterlambatanRoute
   '/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
   '/master': typeof AuthenticatedMasterRoute
   '/presensi': typeof AuthenticatedPresensiRoute
@@ -102,6 +111,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/import': typeof AuthenticatedImportRoute
   '/_authenticated/kbm': typeof AuthenticatedKbmRoute
+  '/_authenticated/keterlambatan': typeof AuthenticatedKeterlambatanRoute
   '/_authenticated/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
   '/_authenticated/master': typeof AuthenticatedMasterRoute
   '/_authenticated/presensi': typeof AuthenticatedPresensiRoute
@@ -115,6 +125,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/import'
     | '/kbm'
+    | '/keterlambatan'
     | '/laporan-presensi'
     | '/master'
     | '/presensi'
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/import'
     | '/kbm'
+    | '/keterlambatan'
     | '/laporan-presensi'
     | '/master'
     | '/presensi'
@@ -138,6 +150,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/import'
     | '/_authenticated/kbm'
+    | '/_authenticated/keterlambatan'
     | '/_authenticated/laporan-presensi'
     | '/_authenticated/master'
     | '/_authenticated/presensi'
@@ -201,6 +214,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLaporanPresensiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/keterlambatan': {
+      id: '/_authenticated/keterlambatan'
+      path: '/keterlambatan'
+      fullPath: '/keterlambatan'
+      preLoaderRoute: typeof AuthenticatedKeterlambatanRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/kbm': {
       id: '/_authenticated/kbm'
       path: '/kbm'
@@ -229,6 +249,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedImportRoute: typeof AuthenticatedImportRoute
   AuthenticatedKbmRoute: typeof AuthenticatedKbmRoute
+  AuthenticatedKeterlambatanRoute: typeof AuthenticatedKeterlambatanRoute
   AuthenticatedLaporanPresensiRoute: typeof AuthenticatedLaporanPresensiRoute
   AuthenticatedMasterRoute: typeof AuthenticatedMasterRoute
   AuthenticatedPresensiRoute: typeof AuthenticatedPresensiRoute
@@ -239,6 +260,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedImportRoute: AuthenticatedImportRoute,
   AuthenticatedKbmRoute: AuthenticatedKbmRoute,
+  AuthenticatedKeterlambatanRoute: AuthenticatedKeterlambatanRoute,
   AuthenticatedLaporanPresensiRoute: AuthenticatedLaporanPresensiRoute,
   AuthenticatedMasterRoute: AuthenticatedMasterRoute,
   AuthenticatedPresensiRoute: AuthenticatedPresensiRoute,

@@ -144,7 +144,7 @@ export const decideRevision = createServerFn({ method: "POST" })
         status: data.decision,
         approved_by: userId,
         approved_at: new Date().toISOString(),
-        rejection_reason: data.decision === "rejected" ? data.rejectionReason ?? null : null,
+        rejection_reason: data.decision === "rejected" ? (data.rejectionReason ?? null) : null,
       })
       .eq("id", data.id);
     if (error) throw new Error(error.message);

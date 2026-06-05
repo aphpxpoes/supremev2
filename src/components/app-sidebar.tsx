@@ -8,6 +8,7 @@ import {
   LogOut,
   GraduationCap,
   FileBarChart,
+  Clock,
 } from "lucide-react";
 import {
   Sidebar,
@@ -30,6 +31,7 @@ const items = [
   { title: "Presensi", url: "/presensi", icon: CalendarCheck },
   { title: "Laporan Presensi", url: "/laporan-presensi", icon: FileBarChart },
   { title: "Revisi Presensi", url: "/revisi-presensi", icon: FileBarChart },
+  { title: "Keterlambatan", url: "/keterlambatan", icon: Clock },
   { title: "KBM", url: "/kbm", icon: BookOpen },
   { title: "Master Data", url: "/master", icon: Users },
   { title: "Impor Backup", url: "/import", icon: Database },
