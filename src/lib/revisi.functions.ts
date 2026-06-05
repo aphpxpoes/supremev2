@@ -111,8 +111,8 @@ export const decideRevision = createServerFn({ method: "POST" })
       const { data: rec } = await supabase
         .from("attendance_records")
         .select("id")
-        .eq("rombel_id", req.rombel_id)
-        .eq("date", req.attendance_date)
+        .eq("rombel_id", req.rombel_id!)
+        .eq("date", req.attendance_date!)
         .maybeSingle();
       if (rec) {
         recordId = rec.id;
