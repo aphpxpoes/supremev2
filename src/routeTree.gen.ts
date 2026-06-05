@@ -13,6 +13,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedSpRouteImport } from './routes/_authenticated/sp'
+import { Route as AuthenticatedSarprasRouteImport } from './routes/_authenticated/sarpras'
 import { Route as AuthenticatedRevisiPresensiRouteImport } from './routes/_authenticated/revisi-presensi'
 import { Route as AuthenticatedPresensiRouteImport } from './routes/_authenticated/presensi'
 import { Route as AuthenticatedPersuratanRouteImport } from './routes/_authenticated/persuratan'
@@ -44,6 +45,11 @@ const IndexRoute = IndexRouteImport.update({
 const AuthenticatedSpRoute = AuthenticatedSpRouteImport.update({
   id: '/sp',
   path: '/sp',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSarprasRoute = AuthenticatedSarprasRouteImport.update({
+  id: '/sarpras',
+  path: '/sarpras',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedRevisiPresensiRoute =
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/persuratan': typeof AuthenticatedPersuratanRoute
   '/presensi': typeof AuthenticatedPresensiRoute
   '/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
+  '/sarpras': typeof AuthenticatedSarprasRoute
   '/sp': typeof AuthenticatedSpRoute
 }
 export interface FileRoutesByTo {
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/persuratan': typeof AuthenticatedPersuratanRoute
   '/presensi': typeof AuthenticatedPresensiRoute
   '/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
+  '/sarpras': typeof AuthenticatedSarprasRoute
   '/sp': typeof AuthenticatedSpRoute
 }
 export interface FileRoutesById {
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/_authenticated/persuratan': typeof AuthenticatedPersuratanRoute
   '/_authenticated/presensi': typeof AuthenticatedPresensiRoute
   '/_authenticated/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
+  '/_authenticated/sarpras': typeof AuthenticatedSarprasRoute
   '/_authenticated/sp': typeof AuthenticatedSpRoute
 }
 export interface FileRouteTypes {
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/persuratan'
     | '/presensi'
     | '/revisi-presensi'
+    | '/sarpras'
     | '/sp'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/persuratan'
     | '/presensi'
     | '/revisi-presensi'
+    | '/sarpras'
     | '/sp'
   id:
     | '__root__'
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | '/_authenticated/persuratan'
     | '/_authenticated/presensi'
     | '/_authenticated/revisi-presensi'
+    | '/_authenticated/sarpras'
     | '/_authenticated/sp'
   fileRoutesById: FileRoutesById
 }
@@ -263,6 +275,13 @@ declare module '@tanstack/react-router' {
       path: '/sp'
       fullPath: '/sp'
       preLoaderRoute: typeof AuthenticatedSpRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/sarpras': {
+      id: '/_authenticated/sarpras'
+      path: '/sarpras'
+      fullPath: '/sarpras'
+      preLoaderRoute: typeof AuthenticatedSarprasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/revisi-presensi': {
@@ -373,6 +392,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPersuratanRoute: typeof AuthenticatedPersuratanRoute
   AuthenticatedPresensiRoute: typeof AuthenticatedPresensiRoute
   AuthenticatedRevisiPresensiRoute: typeof AuthenticatedRevisiPresensiRoute
+  AuthenticatedSarprasRoute: typeof AuthenticatedSarprasRoute
   AuthenticatedSpRoute: typeof AuthenticatedSpRoute
 }
 
@@ -390,6 +410,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPersuratanRoute: AuthenticatedPersuratanRoute,
   AuthenticatedPresensiRoute: AuthenticatedPresensiRoute,
   AuthenticatedRevisiPresensiRoute: AuthenticatedRevisiPresensiRoute,
+  AuthenticatedSarprasRoute: AuthenticatedSarprasRoute,
   AuthenticatedSpRoute: AuthenticatedSpRoute,
 }
 
@@ -404,3 +425,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
