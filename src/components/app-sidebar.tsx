@@ -11,6 +11,7 @@ import {
   Clock,
   AlertTriangle,
   CalendarDays,
+  FolderOpen,
 } from "lucide-react";
 import {
   Sidebar,
@@ -36,6 +37,7 @@ const items = [
   { title: "Keterlambatan", url: "/keterlambatan", icon: Clock },
   { title: "Surat Peringatan", url: "/sp", icon: AlertTriangle },
   { title: "Jadwal Pelajaran", url: "/jadwal", icon: CalendarDays },
+  { title: "Berkas Pembelajaran", url: "/berkas", icon: FolderOpen },
   { title: "KBM", url: "/kbm", icon: BookOpen },
   { title: "Master Data", url: "/master", icon: Users },
   { title: "Impor Backup", url: "/import", icon: Database },
