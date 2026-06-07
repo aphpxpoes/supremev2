@@ -16,6 +16,7 @@ import {
   Library,
   Mail,
   Building2,
+  CalendarRange,
 } from "lucide-react";
 import {
   Sidebar,
@@ -46,6 +47,7 @@ const items = [
   { title: "Perpustakaan", url: "/perpus", icon: Library },
   { title: "Persuratan", url: "/persuratan", icon: Mail },
   { title: "Sarpras", url: "/sarpras", icon: Building2 },
+  { title: "Hari Efektif", url: "/hari-efektif", icon: CalendarRange },
   { title: "KBM", url: "/kbm", icon: BookOpen },
   { title: "Master Data", url: "/master", icon: Users },
   { title: "Impor Backup", url: "/import", icon: Database },
