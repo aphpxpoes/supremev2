@@ -33,6 +33,7 @@ import { Route as AuthenticatedHariEfektifRouteImport } from './routes/_authenti
 import { Route as AuthenticatedGuruIzinRouteImport } from './routes/_authenticated/guru-izin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedBerkasRouteImport } from './routes/_authenticated/berkas'
+import { Route as AuthenticatedAktivitasRouteImport } from './routes/_authenticated/aktivitas'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -157,10 +158,16 @@ const AuthenticatedBerkasRoute = AuthenticatedBerkasRouteImport.update({
   path: '/berkas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAktivitasRoute = AuthenticatedAktivitasRouteImport.update({
+  id: '/aktivitas',
+  path: '/aktivitas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/aktivitas': typeof AuthenticatedAktivitasRoute
   '/berkas': typeof AuthenticatedBerkasRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/guru-izin': typeof AuthenticatedGuruIzinRoute
@@ -186,6 +193,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/aktivitas': typeof AuthenticatedAktivitasRoute
   '/berkas': typeof AuthenticatedBerkasRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/guru-izin': typeof AuthenticatedGuruIzinRoute
@@ -213,6 +221,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/aktivitas': typeof AuthenticatedAktivitasRoute
   '/_authenticated/berkas': typeof AuthenticatedBerkasRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/guru-izin': typeof AuthenticatedGuruIzinRoute
@@ -240,6 +249,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/aktivitas'
     | '/berkas'
     | '/dashboard'
     | '/guru-izin'
@@ -265,6 +275,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/aktivitas'
     | '/berkas'
     | '/dashboard'
     | '/guru-izin'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/aktivitas'
     | '/_authenticated/berkas'
     | '/_authenticated/dashboard'
     | '/_authenticated/guru-izin'
@@ -490,10 +502,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBerkasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/aktivitas': {
+      id: '/_authenticated/aktivitas'
+      path: '/aktivitas'
+      fullPath: '/aktivitas'
+      preLoaderRoute: typeof AuthenticatedAktivitasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAktivitasRoute: typeof AuthenticatedAktivitasRoute
   AuthenticatedBerkasRoute: typeof AuthenticatedBerkasRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedGuruIzinRoute: typeof AuthenticatedGuruIzinRoute
@@ -518,6 +538,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAktivitasRoute: AuthenticatedAktivitasRoute,
   AuthenticatedBerkasRoute: AuthenticatedBerkasRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedGuruIzinRoute: AuthenticatedGuruIzinRoute,
@@ -552,13 +573,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
