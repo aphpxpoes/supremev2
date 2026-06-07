@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedTpgRouteImport } from './routes/_authenticated/tpg'
 import { Route as AuthenticatedSpRouteImport } from './routes/_authenticated/sp'
 import { Route as AuthenticatedSarprasRouteImport } from './routes/_authenticated/sarpras'
 import { Route as AuthenticatedRevisiPresensiRouteImport } from './routes/_authenticated/revisi-presensi'
@@ -42,6 +43,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedTpgRoute = AuthenticatedTpgRouteImport.update({
+  id: '/tpg',
+  path: '/tpg',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSpRoute = AuthenticatedSpRouteImport.update({
   id: '/sp',
@@ -147,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
   '/sarpras': typeof AuthenticatedSarprasRoute
   '/sp': typeof AuthenticatedSpRoute
+  '/tpg': typeof AuthenticatedTpgRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -167,6 +174,7 @@ export interface FileRoutesByTo {
   '/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
   '/sarpras': typeof AuthenticatedSarprasRoute
   '/sp': typeof AuthenticatedSpRoute
+  '/tpg': typeof AuthenticatedTpgRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -189,6 +197,7 @@ export interface FileRoutesById {
   '/_authenticated/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
   '/_authenticated/sarpras': typeof AuthenticatedSarprasRoute
   '/_authenticated/sp': typeof AuthenticatedSpRoute
+  '/_authenticated/tpg': typeof AuthenticatedTpgRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -211,6 +220,7 @@ export interface FileRouteTypes {
     | '/revisi-presensi'
     | '/sarpras'
     | '/sp'
+    | '/tpg'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/revisi-presensi'
     | '/sarpras'
     | '/sp'
+    | '/tpg'
   id:
     | '__root__'
     | '/'
@@ -252,6 +263,7 @@ export interface FileRouteTypes {
     | '/_authenticated/revisi-presensi'
     | '/_authenticated/sarpras'
     | '/_authenticated/sp'
+    | '/_authenticated/tpg'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -282,6 +294,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/tpg': {
+      id: '/_authenticated/tpg'
+      path: '/tpg'
+      fullPath: '/tpg'
+      preLoaderRoute: typeof AuthenticatedTpgRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/sp': {
       id: '/_authenticated/sp'
@@ -415,6 +434,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRevisiPresensiRoute: typeof AuthenticatedRevisiPresensiRoute
   AuthenticatedSarprasRoute: typeof AuthenticatedSarprasRoute
   AuthenticatedSpRoute: typeof AuthenticatedSpRoute
+  AuthenticatedTpgRoute: typeof AuthenticatedTpgRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -434,6 +454,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRevisiPresensiRoute: AuthenticatedRevisiPresensiRoute,
   AuthenticatedSarprasRoute: AuthenticatedSarprasRoute,
   AuthenticatedSpRoute: AuthenticatedSpRoute,
+  AuthenticatedTpgRoute: AuthenticatedTpgRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
