@@ -24,6 +24,7 @@ import { Route as AuthenticatedKeterlambatanRouteImport } from './routes/_authen
 import { Route as AuthenticatedKbmRouteImport } from './routes/_authenticated/kbm'
 import { Route as AuthenticatedJadwalRouteImport } from './routes/_authenticated/jadwal'
 import { Route as AuthenticatedImportRouteImport } from './routes/_authenticated/import'
+import { Route as AuthenticatedHariEfektifRouteImport } from './routes/_authenticated/hari-efektif'
 import { Route as AuthenticatedGuruIzinRouteImport } from './routes/_authenticated/guru-izin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedBerkasRouteImport } from './routes/_authenticated/berkas'
@@ -105,6 +106,12 @@ const AuthenticatedImportRoute = AuthenticatedImportRouteImport.update({
   path: '/import',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedHariEfektifRoute =
+  AuthenticatedHariEfektifRouteImport.update({
+    id: '/hari-efektif',
+    path: '/hari-efektif',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedGuruIzinRoute = AuthenticatedGuruIzinRouteImport.update({
   id: '/guru-izin',
   path: '/guru-izin',
@@ -127,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/berkas': typeof AuthenticatedBerkasRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/guru-izin': typeof AuthenticatedGuruIzinRoute
+  '/hari-efektif': typeof AuthenticatedHariEfektifRoute
   '/import': typeof AuthenticatedImportRoute
   '/jadwal': typeof AuthenticatedJadwalRoute
   '/kbm': typeof AuthenticatedKbmRoute
@@ -146,6 +154,7 @@ export interface FileRoutesByTo {
   '/berkas': typeof AuthenticatedBerkasRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/guru-izin': typeof AuthenticatedGuruIzinRoute
+  '/hari-efektif': typeof AuthenticatedHariEfektifRoute
   '/import': typeof AuthenticatedImportRoute
   '/jadwal': typeof AuthenticatedJadwalRoute
   '/kbm': typeof AuthenticatedKbmRoute
@@ -167,6 +176,7 @@ export interface FileRoutesById {
   '/_authenticated/berkas': typeof AuthenticatedBerkasRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/guru-izin': typeof AuthenticatedGuruIzinRoute
+  '/_authenticated/hari-efektif': typeof AuthenticatedHariEfektifRoute
   '/_authenticated/import': typeof AuthenticatedImportRoute
   '/_authenticated/jadwal': typeof AuthenticatedJadwalRoute
   '/_authenticated/kbm': typeof AuthenticatedKbmRoute
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/berkas'
     | '/dashboard'
     | '/guru-izin'
+    | '/hari-efektif'
     | '/import'
     | '/jadwal'
     | '/kbm'
@@ -207,6 +218,7 @@ export interface FileRouteTypes {
     | '/berkas'
     | '/dashboard'
     | '/guru-izin'
+    | '/hari-efektif'
     | '/import'
     | '/jadwal'
     | '/kbm'
@@ -227,6 +239,7 @@ export interface FileRouteTypes {
     | '/_authenticated/berkas'
     | '/_authenticated/dashboard'
     | '/_authenticated/guru-izin'
+    | '/_authenticated/hari-efektif'
     | '/_authenticated/import'
     | '/_authenticated/jadwal'
     | '/_authenticated/kbm'
@@ -354,6 +367,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedImportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/hari-efektif': {
+      id: '/_authenticated/hari-efektif'
+      path: '/hari-efektif'
+      fullPath: '/hari-efektif'
+      preLoaderRoute: typeof AuthenticatedHariEfektifRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/guru-izin': {
       id: '/_authenticated/guru-izin'
       path: '/guru-izin'
@@ -382,6 +402,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBerkasRoute: typeof AuthenticatedBerkasRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedGuruIzinRoute: typeof AuthenticatedGuruIzinRoute
+  AuthenticatedHariEfektifRoute: typeof AuthenticatedHariEfektifRoute
   AuthenticatedImportRoute: typeof AuthenticatedImportRoute
   AuthenticatedJadwalRoute: typeof AuthenticatedJadwalRoute
   AuthenticatedKbmRoute: typeof AuthenticatedKbmRoute
@@ -400,6 +421,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBerkasRoute: AuthenticatedBerkasRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedGuruIzinRoute: AuthenticatedGuruIzinRoute,
+  AuthenticatedHariEfektifRoute: AuthenticatedHariEfektifRoute,
   AuthenticatedImportRoute: AuthenticatedImportRoute,
   AuthenticatedJadwalRoute: AuthenticatedJadwalRoute,
   AuthenticatedKbmRoute: AuthenticatedKbmRoute,
