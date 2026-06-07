@@ -13,6 +13,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedVervalRouteImport } from './routes/_authenticated/verval'
+import { Route as AuthenticatedUsersRouteImport } from './routes/_authenticated/users'
 import { Route as AuthenticatedTpgRouteImport } from './routes/_authenticated/tpg'
 import { Route as AuthenticatedSpRouteImport } from './routes/_authenticated/sp'
 import { Route as AuthenticatedSarprasRouteImport } from './routes/_authenticated/sarpras'
@@ -50,6 +51,11 @@ const IndexRoute = IndexRouteImport.update({
 const AuthenticatedVervalRoute = AuthenticatedVervalRouteImport.update({
   id: '/verval',
   path: '/verval',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedUsersRoute = AuthenticatedUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedTpgRoute = AuthenticatedTpgRouteImport.update({
@@ -174,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/sarpras': typeof AuthenticatedSarprasRoute
   '/sp': typeof AuthenticatedSpRoute
   '/tpg': typeof AuthenticatedTpgRoute
+  '/users': typeof AuthenticatedUsersRoute
   '/verval': typeof AuthenticatedVervalRoute
 }
 export interface FileRoutesByTo {
@@ -198,6 +205,7 @@ export interface FileRoutesByTo {
   '/sarpras': typeof AuthenticatedSarprasRoute
   '/sp': typeof AuthenticatedSpRoute
   '/tpg': typeof AuthenticatedTpgRoute
+  '/users': typeof AuthenticatedUsersRoute
   '/verval': typeof AuthenticatedVervalRoute
 }
 export interface FileRoutesById {
@@ -224,6 +232,7 @@ export interface FileRoutesById {
   '/_authenticated/sarpras': typeof AuthenticatedSarprasRoute
   '/_authenticated/sp': typeof AuthenticatedSpRoute
   '/_authenticated/tpg': typeof AuthenticatedTpgRoute
+  '/_authenticated/users': typeof AuthenticatedUsersRoute
   '/_authenticated/verval': typeof AuthenticatedVervalRoute
 }
 export interface FileRouteTypes {
@@ -250,6 +259,7 @@ export interface FileRouteTypes {
     | '/sarpras'
     | '/sp'
     | '/tpg'
+    | '/users'
     | '/verval'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -274,6 +284,7 @@ export interface FileRouteTypes {
     | '/sarpras'
     | '/sp'
     | '/tpg'
+    | '/users'
     | '/verval'
   id:
     | '__root__'
@@ -299,6 +310,7 @@ export interface FileRouteTypes {
     | '/_authenticated/sarpras'
     | '/_authenticated/sp'
     | '/_authenticated/tpg'
+    | '/_authenticated/users'
     | '/_authenticated/verval'
   fileRoutesById: FileRoutesById
 }
@@ -336,6 +348,13 @@ declare module '@tanstack/react-router' {
       path: '/verval'
       fullPath: '/verval'
       preLoaderRoute: typeof AuthenticatedVervalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/users': {
+      id: '/_authenticated/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof AuthenticatedUsersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/tpg': {
@@ -494,6 +513,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSarprasRoute: typeof AuthenticatedSarprasRoute
   AuthenticatedSpRoute: typeof AuthenticatedSpRoute
   AuthenticatedTpgRoute: typeof AuthenticatedTpgRoute
+  AuthenticatedUsersRoute: typeof AuthenticatedUsersRoute
   AuthenticatedVervalRoute: typeof AuthenticatedVervalRoute
 }
 
@@ -517,6 +537,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSarprasRoute: AuthenticatedSarprasRoute,
   AuthenticatedSpRoute: AuthenticatedSpRoute,
   AuthenticatedTpgRoute: AuthenticatedTpgRoute,
+  AuthenticatedUsersRoute: AuthenticatedUsersRoute,
   AuthenticatedVervalRoute: AuthenticatedVervalRoute,
 }
 
