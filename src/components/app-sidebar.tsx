@@ -18,6 +18,8 @@ import {
   Building2,
   CalendarRange,
   Wallet,
+  MessageSquare,
+  Settings,
 } from "lucide-react";
 import {
   Sidebar,
@@ -50,9 +52,11 @@ const items = [
   { title: "Sarpras", url: "/sarpras", icon: Building2 },
   { title: "Hari Efektif", url: "/hari-efektif", icon: CalendarRange },
   { title: "TPG", url: "/tpg", icon: Wallet },
+  { title: "Notifikasi WA", url: "/notifikasi", icon: MessageSquare },
   { title: "KBM", url: "/kbm", icon: BookOpen },
   { title: "Master Data", url: "/master", icon: Users },
   { title: "Impor Backup", url: "/import", icon: Database },
+  { title: "Pengaturan", url: "/pengaturan", icon: Settings },
 ];
 
 export function AppSidebar() {
