@@ -20,6 +20,7 @@ import {
   Wallet,
   MessageSquare,
   Settings,
+  ClipboardCheck,
 } from "lucide-react";
 import {
   Sidebar,
@@ -53,6 +54,7 @@ const items = [
   { title: "Hari Efektif", url: "/hari-efektif", icon: CalendarRange },
   { title: "TPG", url: "/tpg", icon: Wallet },
   { title: "Notifikasi WA", url: "/notifikasi", icon: MessageSquare },
+  { title: "Verval Siswa", url: "/verval", icon: ClipboardCheck },
   { title: "KBM", url: "/kbm", icon: BookOpen },
   { title: "Master Data", url: "/master", icon: Users },
   { title: "Impor Backup", url: "/import", icon: Database },
