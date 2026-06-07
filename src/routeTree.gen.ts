@@ -19,6 +19,8 @@ import { Route as AuthenticatedRevisiPresensiRouteImport } from './routes/_authe
 import { Route as AuthenticatedPresensiRouteImport } from './routes/_authenticated/presensi'
 import { Route as AuthenticatedPersuratanRouteImport } from './routes/_authenticated/persuratan'
 import { Route as AuthenticatedPerpusRouteImport } from './routes/_authenticated/perpus'
+import { Route as AuthenticatedPengaturanRouteImport } from './routes/_authenticated/pengaturan'
+import { Route as AuthenticatedNotifikasiRouteImport } from './routes/_authenticated/notifikasi'
 import { Route as AuthenticatedMasterRouteImport } from './routes/_authenticated/master'
 import { Route as AuthenticatedLaporanPresensiRouteImport } from './routes/_authenticated/laporan-presensi'
 import { Route as AuthenticatedKeterlambatanRouteImport } from './routes/_authenticated/keterlambatan'
@@ -78,6 +80,16 @@ const AuthenticatedPersuratanRoute = AuthenticatedPersuratanRouteImport.update({
 const AuthenticatedPerpusRoute = AuthenticatedPerpusRouteImport.update({
   id: '/perpus',
   path: '/perpus',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPengaturanRoute = AuthenticatedPengaturanRouteImport.update({
+  id: '/pengaturan',
+  path: '/pengaturan',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedNotifikasiRoute = AuthenticatedNotifikasiRouteImport.update({
+  id: '/notifikasi',
+  path: '/notifikasi',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMasterRoute = AuthenticatedMasterRouteImport.update({
@@ -147,6 +159,8 @@ export interface FileRoutesByFullPath {
   '/keterlambatan': typeof AuthenticatedKeterlambatanRoute
   '/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
   '/master': typeof AuthenticatedMasterRoute
+  '/notifikasi': typeof AuthenticatedNotifikasiRoute
+  '/pengaturan': typeof AuthenticatedPengaturanRoute
   '/perpus': typeof AuthenticatedPerpusRoute
   '/persuratan': typeof AuthenticatedPersuratanRoute
   '/presensi': typeof AuthenticatedPresensiRoute
@@ -168,6 +182,8 @@ export interface FileRoutesByTo {
   '/keterlambatan': typeof AuthenticatedKeterlambatanRoute
   '/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
   '/master': typeof AuthenticatedMasterRoute
+  '/notifikasi': typeof AuthenticatedNotifikasiRoute
+  '/pengaturan': typeof AuthenticatedPengaturanRoute
   '/perpus': typeof AuthenticatedPerpusRoute
   '/persuratan': typeof AuthenticatedPersuratanRoute
   '/presensi': typeof AuthenticatedPresensiRoute
@@ -191,6 +207,8 @@ export interface FileRoutesById {
   '/_authenticated/keterlambatan': typeof AuthenticatedKeterlambatanRoute
   '/_authenticated/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
   '/_authenticated/master': typeof AuthenticatedMasterRoute
+  '/_authenticated/notifikasi': typeof AuthenticatedNotifikasiRoute
+  '/_authenticated/pengaturan': typeof AuthenticatedPengaturanRoute
   '/_authenticated/perpus': typeof AuthenticatedPerpusRoute
   '/_authenticated/persuratan': typeof AuthenticatedPersuratanRoute
   '/_authenticated/presensi': typeof AuthenticatedPresensiRoute
@@ -214,6 +232,8 @@ export interface FileRouteTypes {
     | '/keterlambatan'
     | '/laporan-presensi'
     | '/master'
+    | '/notifikasi'
+    | '/pengaturan'
     | '/perpus'
     | '/persuratan'
     | '/presensi'
@@ -235,6 +255,8 @@ export interface FileRouteTypes {
     | '/keterlambatan'
     | '/laporan-presensi'
     | '/master'
+    | '/notifikasi'
+    | '/pengaturan'
     | '/perpus'
     | '/persuratan'
     | '/presensi'
@@ -257,6 +279,8 @@ export interface FileRouteTypes {
     | '/_authenticated/keterlambatan'
     | '/_authenticated/laporan-presensi'
     | '/_authenticated/master'
+    | '/_authenticated/notifikasi'
+    | '/_authenticated/pengaturan'
     | '/_authenticated/perpus'
     | '/_authenticated/persuratan'
     | '/_authenticated/presensi'
@@ -344,6 +368,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPerpusRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/pengaturan': {
+      id: '/_authenticated/pengaturan'
+      path: '/pengaturan'
+      fullPath: '/pengaturan'
+      preLoaderRoute: typeof AuthenticatedPengaturanRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notifikasi': {
+      id: '/_authenticated/notifikasi'
+      path: '/notifikasi'
+      fullPath: '/notifikasi'
+      preLoaderRoute: typeof AuthenticatedNotifikasiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/master': {
       id: '/_authenticated/master'
       path: '/master'
@@ -428,6 +466,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedKeterlambatanRoute: typeof AuthenticatedKeterlambatanRoute
   AuthenticatedLaporanPresensiRoute: typeof AuthenticatedLaporanPresensiRoute
   AuthenticatedMasterRoute: typeof AuthenticatedMasterRoute
+  AuthenticatedNotifikasiRoute: typeof AuthenticatedNotifikasiRoute
+  AuthenticatedPengaturanRoute: typeof AuthenticatedPengaturanRoute
   AuthenticatedPerpusRoute: typeof AuthenticatedPerpusRoute
   AuthenticatedPersuratanRoute: typeof AuthenticatedPersuratanRoute
   AuthenticatedPresensiRoute: typeof AuthenticatedPresensiRoute
@@ -448,6 +488,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedKeterlambatanRoute: AuthenticatedKeterlambatanRoute,
   AuthenticatedLaporanPresensiRoute: AuthenticatedLaporanPresensiRoute,
   AuthenticatedMasterRoute: AuthenticatedMasterRoute,
+  AuthenticatedNotifikasiRoute: AuthenticatedNotifikasiRoute,
+  AuthenticatedPengaturanRoute: AuthenticatedPengaturanRoute,
   AuthenticatedPerpusRoute: AuthenticatedPerpusRoute,
   AuthenticatedPersuratanRoute: AuthenticatedPersuratanRoute,
   AuthenticatedPresensiRoute: AuthenticatedPresensiRoute,
