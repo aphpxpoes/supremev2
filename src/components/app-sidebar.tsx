@@ -21,6 +21,7 @@ import {
   MessageSquare,
   Settings,
   ClipboardCheck,
+  UserCog,
 } from "lucide-react";
 import {
   Sidebar,
@@ -57,6 +58,7 @@ const items = [
   { title: "Verval Siswa", url: "/verval", icon: ClipboardCheck },
   { title: "KBM", url: "/kbm", icon: BookOpen },
   { title: "Master Data", url: "/master", icon: Users },
+  { title: "Manajemen User", url: "/users", icon: UserCog },
   { title: "Impor Backup", url: "/import", icon: Database },
   { title: "Pengaturan", url: "/pengaturan", icon: Settings },
 ];
