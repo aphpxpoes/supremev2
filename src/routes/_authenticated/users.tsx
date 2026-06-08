@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/users")({
   errorComponent: ({ error }) => <div className="text-destructive p-6">Gagal: {error.message}</div>,
 });
 
-const ROLES = ["admin", "wakasek", "kaprog", "guru", "murid", "user", "admin_sarpras", "admin_persuratan", "admin_tpg"] as const;
+const ROLES = ["admin", "wakasek", "kaprog", "guru", "murid", "admin_sarpras", "admin_persuratan", "admin_tpg"] as const;
 type Role = typeof ROLES[number];
 
 const ROLE_LABEL: Record<string, string> = {
@@ -37,7 +37,6 @@ const ROLE_LABEL: Record<string, string> = {
   kaprog: "Kaprog",
   guru: "Guru",
   murid: "Murid",
-  user: "User",
   admin_sarpras: "Admin Sarpras",
   admin_persuratan: "Admin Persuratan",
   admin_tpg: "Admin TPG",
@@ -45,7 +44,6 @@ const ROLE_LABEL: Record<string, string> = {
 
 const ROLE_BADGE: Record<string, string> = {
   admin: "bg-blue-500/10 text-blue-700 border-blue-500/20",
-  user: "bg-slate-500/10 text-slate-700 border-slate-500/20",
   guru: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20",
   murid: "bg-orange-500/10 text-orange-700 border-orange-500/20",
   wakasek: "bg-violet-500/10 text-violet-700 border-violet-500/20",
