@@ -106,9 +106,10 @@ export const listResignations = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { search?: string } = {}) => d)
   .handler(async ({ data, context }) => {
-    let q = context.supabase
+    const { supabase } = context;
+    let q = supabase
       .from("student_resignations")
-      .select("*, students(name, nis), rombel(name)")
+      .select("*")
       .order("created_at", { ascending: false })
       .limit(300);
     if (data.search) {
@@ -117,8 +118,9 @@ export const listResignations = createServerFn({ method: "GET" })
     }
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
-    return rows ?? [];
+    return attachStudentRombel(supabase, rows ?? []);
   });
+
 
 export const upsertResignation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
