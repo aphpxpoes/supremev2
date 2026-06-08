@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { RombelPage } from "./rombel";
 
 export const Route = createFileRoute("/_authenticated/rombel-khusus")({
   head: () => ({ meta: [{ title: "Rombel Khusus — SUPREME XPOES" }] }),
-  component: () => <PlaceholderPage title="Rombel Khusus" description="Kelola rombel khusus seperti ekstrakurikuler / kelompok belajar." />,
+  component: () => <RombelPage khusus />,
 });
