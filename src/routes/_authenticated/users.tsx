@@ -518,7 +518,7 @@ function UserFormDialog({ edit, onSubmit, loading }: { edit: any; onSubmit: (v: 
     nip: edit?.nip ?? "",
     nis: edit?.nis ?? "",
     is_active: edit?.is_active !== false,
-    roles: edit?.roles ?? ["user"],
+    roles: edit?.roles ?? ["guru"],
   }));
   const set = (k: string, v: any) => setForm((f: any) => ({ ...f, [k]: v }));
   const toggleRole = (r: Role) =>
