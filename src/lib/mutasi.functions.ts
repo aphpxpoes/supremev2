@@ -1,6 +1,41 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+// ============ helpers ============
+async function attachStudentRombel(
+  supabase: any,
+  rows: any[],
+  opts: { studentIdKey?: string; rombelKeys?: string[] } = {},
+) {
+  const studentIdKey = opts.studentIdKey ?? "student_id";
+  const rombelKeys = opts.rombelKeys ?? ["rombel_id"];
+  const sIds = [...new Set(rows.map((r) => r[studentIdKey]).filter(Boolean))];
+  const rIds = [
+    ...new Set(rows.flatMap((r) => rombelKeys.map((k) => r[k])).filter(Boolean)),
+  ];
+  const [students, rombel] = await Promise.all([
+    sIds.length
+      ? supabase.from("students").select("id, name, nis").in("id", sIds)
+      : Promise.resolve({ data: [] }),
+    rIds.length
+      ? supabase.from("rombel").select("id, name").in("id", rIds)
+      : Promise.resolve({ data: [] }),
+  ]);
+  const sMap = new Map((students.data ?? []).map((x: any) => [x.id, x]));
+  const rMap = new Map((rombel.data ?? []).map((x: any) => [x.id, x]));
+  return rows.map((r) => {
+    const out: any = { ...r };
+    out.students = sMap.get(r[studentIdKey]) ?? null;
+    for (const k of rombelKeys) {
+      out[k.replace(/_id$/, "")] = rMap.get(r[k]) ?? null;
+    }
+    if (rombelKeys.includes("rombel_id")) out.rombel = rMap.get(r.rombel_id) ?? null;
+    if (rombelKeys.includes("rombel_asal_id")) out.asal = rMap.get(r.rombel_asal_id) ?? null;
+    if (rombelKeys.includes("rombel_tujuan_id")) out.tujuan = rMap.get(r.rombel_tujuan_id) ?? null;
+    return out;
+  });
+}
+
 // ============ ROMBEL TRANSFERS ============
 export const listRombelTransfers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -9,29 +44,22 @@ export const listRombelTransfers = createServerFn({ method: "GET" })
     const { supabase } = context;
     const { data: rows, error } = await supabase
       .from("student_rombel_transfers")
-      .select("*, students(name, nis), asal:rombel!student_rombel_transfers_rombel_asal_id_fkey(name), tujuan:rombel!student_rombel_transfers_rombel_tujuan_id_fkey(name)")
+      .select("*")
       .order("created_at", { ascending: false })
       .limit(300);
-    if (error) {
-      // fallback without joined names
-      const { data: rows2, error: e2 } = await supabase
-        .from("student_rombel_transfers")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(300);
-      if (e2) throw new Error(e2.message);
-      return rows2 ?? [];
-    }
-    const filtered = (rows ?? []).filter((r: any) => {
-      if (!data.search) return true;
-      const s = data.search.toLowerCase();
-      return (
-        r.students?.name?.toLowerCase().includes(s) ||
-        r.students?.nis?.toLowerCase().includes(s)
-      );
+    if (error) throw new Error(error.message);
+    const enriched = await attachStudentRombel(supabase, rows ?? [], {
+      rombelKeys: ["rombel_asal_id", "rombel_tujuan_id"],
     });
-    return filtered;
+    if (!data.search) return enriched;
+    const s = data.search.toLowerCase();
+    return enriched.filter(
+      (r: any) =>
+        r.students?.name?.toLowerCase().includes(s) ||
+        r.students?.nis?.toLowerCase().includes(s),
+    );
   });
+
 
 export const upsertRombelTransfer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
