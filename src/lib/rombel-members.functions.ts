@@ -21,14 +21,15 @@ export const listAllStudents = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const [s, r] = await Promise.all([
-      context.supabase.from("students").select("id, name, nis, nisn, gender, rombel_id").order("name"),
-      context.supabase.from("rombel").select("id, name"),
+      context.supabase.from("students").select("id, name, nis, nisn, gender, rombel_id").order("name").range(0, 99999),
+      context.supabase.from("rombel").select("id, name").range(0, 9999),
     ]);
     if (s.error) throw new Error(s.error.message);
     if (r.error) throw new Error(r.error.message);
     const rMap = new Map((r.data ?? []).map((x: any) => [x.id, x.name]));
     return (s.data ?? []).map((x: any) => ({ ...x, rombel_nama: x.rombel_id ? rMap.get(x.rombel_id) ?? "—" : "—" }));
   });
+
 
 const StudentInput = z.object({
   id: uuid.optional(),
