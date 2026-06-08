@@ -11,40 +11,76 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Trash2, Pencil, KeyRound } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Plus, Trash2, Pencil, KeyRound, Download, Upload, LogOut, RefreshCw,
+  Filter, Power, ShieldCheck, Info, Users as UsersIcon, ChevronLeft, ChevronRight,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
-  listUsers,
-  createUser,
-  updateUser,
-  deleteUser,
-  resetPassword,
-  userSummary,
+  listUsers, createUser, updateUser, deleteUser, resetPassword, userSummary,
+  toggleUserActive, bulkSetAllActive, forceLogoutAll, listUserActivity,
 } from "@/lib/users.functions";
 
 export const Route = createFileRoute("/_authenticated/users")({
   head: () => ({ meta: [{ title: "Manajemen User — SUPREME XPOES" }] }),
   component: UsersPage,
-  errorComponent: ({ error }) => <div className="text-destructive">Gagal: {error.message}</div>,
+  errorComponent: ({ error }) => <div className="text-destructive p-6">Gagal: {error.message}</div>,
 });
 
-const ROLES = ["admin", "wakasek", "kaprog", "guru", "murid", "admin_sarpras", "admin_persuratan", "admin_tpg"] as const;
+const ROLES = ["admin", "wakasek", "kaprog", "guru", "murid", "user", "admin_sarpras", "admin_persuratan", "admin_tpg"] as const;
 type Role = typeof ROLES[number];
 
-const ROLE_LABEL: Record<Role, string> = {
+const ROLE_LABEL: Record<string, string> = {
   admin: "Admin",
-  wakasek: "Wakasek",
-  kaprog: "Ka. Prog",
+  wakasek: "Waka",
+  kaprog: "Kaprog",
   guru: "Guru",
   murid: "Murid",
+  user: "User",
   admin_sarpras: "Admin Sarpras",
   admin_persuratan: "Admin Persuratan",
   admin_tpg: "Admin TPG",
 };
 
+const ROLE_BADGE: Record<string, string> = {
+  admin: "bg-blue-500/10 text-blue-700 border-blue-500/20",
+  user: "bg-slate-500/10 text-slate-700 border-slate-500/20",
+  guru: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20",
+  murid: "bg-orange-500/10 text-orange-700 border-orange-500/20",
+  wakasek: "bg-violet-500/10 text-violet-700 border-violet-500/20",
+  kaprog: "bg-pink-500/10 text-pink-700 border-pink-500/20",
+  admin_sarpras: "bg-amber-500/10 text-amber-700 border-amber-500/20",
+  admin_persuratan: "bg-cyan-500/10 text-cyan-700 border-cyan-500/20",
+  admin_tpg: "bg-teal-500/10 text-teal-700 border-teal-500/20",
+};
+
+function relTime(iso?: string | null) {
+  if (!iso) return "—";
+  const diff = Date.now() - new Date(iso).getTime();
+  const s = Math.floor(diff / 1000);
+  if (s < 60) return `${s} dtk lalu`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m} mnt lalu`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} jam lalu`;
+  const d = Math.floor(h / 24);
+  if (d < 30) return `${d} hari lalu`;
+  return new Date(iso).toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
+}
+
 function UsersPage() {
   const qc = useQueryClient();
+
+  // Filters / pagination
   const [search, setSearch] = useState("");
+  const [role, setRole] = useState("all");
+  const [status, setStatus] = useState<"all" | "active" | "inactive">("all");
+  const [sort, setSort] = useState<"name_asc" | "name_desc" | "created_desc" | "created_asc">("name_asc");
+  const [pageSize, setPageSize] = useState(25);
+  const [page, setPage] = useState(1);
+
+  // Dialogs
   const [open, setOpen] = useState(false);
   const [edit, setEdit] = useState<any>(null);
   const [resetFor, setResetFor] = useState<any>(null);
@@ -55,16 +91,20 @@ function UsersPage() {
   const updateFn = useServerFn(updateUser);
   const delFn = useServerFn(deleteUser);
   const resetFn = useServerFn(resetPassword);
+  const toggleFn = useServerFn(toggleUserActive);
+  const bulkFn = useServerFn(bulkSetAllActive);
+  const forceFn = useServerFn(forceLogoutAll);
 
-  const { data } = useSuspenseQuery({
-    queryKey: ["users", search],
-    queryFn: () => fetchList({ data: { search: search || undefined } }),
+  const { data: page1 } = useSuspenseQuery({
+    queryKey: ["users", { search, role, status, sort, page, pageSize }],
+    queryFn: () => fetchList({ data: { search: search || undefined, role, status, sort, page, pageSize } }),
   });
   const { data: sum } = useQuery({ queryKey: ["users-sum"], queryFn: () => fetchSum() });
 
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ["users"] });
     qc.invalidateQueries({ queryKey: ["users-sum"] });
+    qc.invalidateQueries({ queryKey: ["user-activity"] });
   };
 
   const create = useMutation({
@@ -87,83 +127,264 @@ function UsersPage() {
     onSuccess: () => { toast.success("Password direset"); setResetFor(null); },
     onError: (e: any) => toast.error(e.message),
   });
+  const toggle = useMutation({
+    mutationFn: (v: { id: string; is_active: boolean }) => toggleFn({ data: v }),
+    onSuccess: () => invalidate(),
+    onError: (e: any) => toast.error(e.message),
+  });
+  const bulk = useMutation({
+    mutationFn: (active: boolean) => bulkFn({ data: { is_active: active } }),
+    onSuccess: (r) => { toast.success(`${r.affected} user diperbarui`); invalidate(); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const force = useMutation({
+    mutationFn: () => forceFn(),
+    onSuccess: (r) => { toast.success(`Force logout: ${r.count} sesi`); invalidate(); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const resetFilters = () => {
+    setSearch(""); setRole("all"); setStatus("all"); setSort("name_asc"); setPageSize(25); setPage(1);
+  };
+
+  const onlineCount = page1?.onlineCount ?? 0;
+  const totalAll = page1?.totalAll ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalAll / pageSize));
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold">Manajemen User</h1>
-          <p className="text-sm text-muted-foreground">Kelola akun, role, dan akses pengguna</p>
+          <p className="text-sm text-muted-foreground">Kelola pengguna sistem presensi</p>
         </div>
-        <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setEdit(null); }}>
-          <DialogTrigger asChild>
-            <Button><Plus className="h-4 w-4 mr-2" />Tambah User</Button>
-          </DialogTrigger>
-          <UserFormDialog
-            edit={edit}
-            onSubmit={(v) => edit ? upd.mutate({ ...v, id: edit.id }) : create.mutate(v)}
-            loading={create.isPending || upd.isPending}
-          />
-        </Dialog>
+        <div className="flex gap-2 flex-wrap">
+          <Button variant="outline" size="sm"><Download className="h-4 w-4 mr-2" />Download Template</Button>
+          <Button variant="outline" size="sm"><Upload className="h-4 w-4 mr-2" />Import User</Button>
+          <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setEdit(null); }}>
+            <DialogTrigger asChild>
+              <Button size="sm" className="bg-blue-600 hover:bg-blue-700"><Plus className="h-4 w-4 mr-2" />Tambah User</Button>
+            </DialogTrigger>
+            <UserFormDialog
+              edit={edit}
+              onSubmit={(v) => edit ? upd.mutate({ ...v, id: edit.id }) : create.mutate(v)}
+              loading={create.isPending || upd.isPending}
+            />
+          </Dialog>
+          <Button
+            size="sm"
+            variant="destructive"
+            onClick={() => { if (confirm("Force logout semua user? Mereka akan diminta login ulang.")) force.mutate(); }}
+            disabled={force.isPending}
+          >
+            <LogOut className="h-4 w-4 mr-2" />Force Logout Semua
+          </Button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <SumCard title="Total User" value={sum?.total ?? 0} />
-        <SumCard title="Aktif" value={sum?.active ?? 0} tone="text-green-700" />
-        <SumCard title="Nonaktif" value={sum?.inactive ?? 0} tone="text-red-700" />
-        <SumCard title="Admin" value={sum?.byRole?.admin ?? 0} tone="text-primary" />
-      </div>
-
-      <Card>
-        <CardHeader>
-          <Input placeholder="Cari nama / email / NIP / NIS…" value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-md" />
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nama</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>NIP / NIS</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.length === 0 && (
-                <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Belum ada user</TableCell></TableRow>
-              )}
-              {data.map((u: any) => (
-                <TableRow key={u.id}>
-                  <TableCell className="font-medium">{u.full_name ?? "—"}</TableCell>
-                  <TableCell className="text-sm">{u.email ?? "—"}</TableCell>
-                  <TableCell className="text-xs text-muted-foreground">{u.nip || u.nis || "—"}</TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      {u.roles.length === 0 && <span className="text-xs text-muted-foreground">—</span>}
-                      {u.roles.map((r: Role) => (
-                        <Badge key={r} variant="secondary" className="text-xs">{ROLE_LABEL[r] ?? r}</Badge>
-                      ))}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {u.is_active === false
-                      ? <Badge className="bg-red-500/10 text-red-700">Nonaktif</Badge>
-                      : <Badge className="bg-green-500/10 text-green-700">Aktif</Badge>}
-                  </TableCell>
-                  <TableCell className="text-right space-x-1">
-                    <Button size="sm" variant="ghost" onClick={() => setResetFor(u)}><KeyRound className="h-4 w-4" /></Button>
-                    <Button size="sm" variant="ghost" onClick={() => { setEdit(u); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
-                    <Button size="sm" variant="ghost" onClick={() => { if (confirm(`Hapus user "${u.full_name ?? u.email}"?`)) del.mutate(u.id); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+      {/* Kontrol akses */}
+      <Card className="border-emerald-200 bg-emerald-50/60">
+        <CardContent className="flex items-center justify-between gap-3 py-4 flex-wrap">
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-full bg-emerald-500/15 flex items-center justify-center">
+              <Power className="h-5 w-5 text-emerald-700" />
+            </div>
+            <div>
+              <div className="font-semibold text-emerald-900">Kontrol Akses Semua User</div>
+              <div className="text-xs text-emerald-800/70">Semua user aktif dan dapat mengakses sistem</div>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" className="border-emerald-300 text-emerald-800 hover:bg-emerald-100"
+              onClick={() => { if (confirm("Aktifkan semua user?")) bulk.mutate(true); }}>
+              Aktifkan Semua
+            </Button>
+            <Button size="sm" variant="destructive"
+              onClick={() => { if (confirm("Nonaktifkan semua user (kecuali Anda)?")) bulk.mutate(false); }}>
+              Nonaktifkan Semua
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
+      {/* Info Role */}
+      <Card className="border-sky-200 bg-sky-50/60">
+        <CardContent className="py-4">
+          <div className="flex gap-3">
+            <Info className="h-5 w-5 text-sky-700 mt-0.5 shrink-0" />
+            <div className="text-sm">
+              <div className="font-semibold text-sky-900 mb-2">Informasi Role &amp; Akses</div>
+              <ul className="space-y-1 text-sky-900/90">
+                <li><span className="font-semibold">Admin:</span> Dapat mengakses semua fitur dan semua rombel.</li>
+                <li><span className="font-semibold">User:</span> Hanya dapat mengakses menu dan rombel yang ditentukan admin.</li>
+                <li><span className="font-semibold">Guru:</span> Akun khusus untuk guru dengan akses menu dan rombel yang ditentukan.</li>
+                <li><span className="font-semibold">Murid:</span> Akun khusus untuk murid dengan akses menu dan rombel yang ditentukan.</li>
+                <li><span className="font-semibold">Waka:</span> Wakil Kepala Sekolah dengan akses menu dan rombel yang ditentukan.</li>
+                <li><span className="font-semibold">Kaprog:</span> Kepala Program Keahlian dengan akses menu dan rombel yang ditentukan.</li>
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Daftar Pengguna */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <UsersIcon className="h-5 w-5" /> Daftar Pengguna
+              </CardTitle>
+              <p className="text-xs text-muted-foreground mt-1">Total {totalAll} pengguna terdaftar</p>
+            </div>
+            <div className="flex gap-2">
+              <Badge className="bg-emerald-500/10 text-emerald-700 border-emerald-500/20" variant="outline">
+                <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 mr-1.5" />{onlineCount} online
+              </Badge>
+              <Badge variant="outline">{totalAll} total</Badge>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {/* Filter bar */}
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              placeholder="Cari nama, email…"
+              value={search}
+              onChange={(e) => { setPage(1); setSearch(e.target.value); }}
+              className="max-w-md"
+            />
+            <Select value={role} onValueChange={(v) => { setPage(1); setRole(v); }}>
+              <SelectTrigger className="w-[160px]"><Filter className="h-3.5 w-3.5 mr-1" /><SelectValue placeholder="Semua Role" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua Role</SelectItem>
+                {ROLES.map((r) => <SelectItem key={r} value={r}>{ROLE_LABEL[r]}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={status} onValueChange={(v: any) => { setPage(1); setStatus(v); }}>
+              <SelectTrigger className="w-[140px]"><Power className="h-3.5 w-3.5 mr-1" /><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua Status</SelectItem>
+                <SelectItem value="active">Aktif</SelectItem>
+                <SelectItem value="inactive">Nonaktif</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={sort} onValueChange={(v: any) => setSort(v)}>
+              <SelectTrigger className="w-[160px]"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="name_asc">Nama A → Z</SelectItem>
+                <SelectItem value="name_desc">Nama Z → A</SelectItem>
+                <SelectItem value="created_desc">Terbaru</SelectItem>
+                <SelectItem value="created_asc">Terlama</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); setPage(1); }}>
+              <SelectTrigger className="w-[80px]"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {[10, 25, 50, 100].map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Button variant="outline" size="sm" onClick={resetFilters}><RefreshCw className="h-3.5 w-3.5 mr-1" />Reset</Button>
+          </div>
+
+          {/* Table */}
+          <div className="rounded-md border overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/40">
+                  <TableHead className="w-10"></TableHead>
+                  <TableHead className="w-12">No</TableHead>
+                  <TableHead>Nama</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Role</TableHead>
+                  <TableHead>NIP/NIS</TableHead>
+                  <TableHead>Online</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Aksi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {(page1?.rows ?? []).length === 0 && (
+                  <TableRow><TableCell colSpan={9} className="text-center text-muted-foreground py-8">Tidak ada user</TableCell></TableRow>
+                )}
+                {(page1?.rows ?? []).map((u: any, idx: number) => (
+                  <TableRow key={u.id}>
+                    <TableCell><Checkbox /></TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{(page - 1) * pageSize + idx + 1}</TableCell>
+                    <TableCell className="font-medium">{u.full_name ?? "—"}</TableCell>
+                    <TableCell className="text-sm text-blue-700">{u.email ?? "—"}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1">
+                        {u.roles.length === 0 && <span className="text-xs text-muted-foreground">—</span>}
+                        {u.roles.map((r: Role) => (
+                          <Badge key={r} variant="outline" className={`text-xs ${ROLE_BADGE[r] ?? ""}`}>
+                            <ShieldCheck className="h-3 w-3 mr-1" />{ROLE_LABEL[r] ?? r}
+                          </Badge>
+                        ))}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{u.nip || u.nis || "—"}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1.5">
+                        <span className={`inline-block h-2 w-2 rounded-full ${u.online ? "bg-emerald-500" : "bg-muted-foreground/40"}`} />
+                        <div className="text-xs">
+                          <div>{u.online ? "Online" : "Offline"}</div>
+                          {!u.online && <div className="text-muted-foreground">{relTime(u.last_seen_at)}</div>}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={u.is_active !== false}
+                          onCheckedChange={(v) => toggle.mutate({ id: u.id, is_active: v })}
+                        />
+                        <span className="text-xs text-muted-foreground">{u.is_active === false ? "Nonaktif" : "Aktif"}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="inline-flex">
+                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setResetFor(u)} title="Reset password">
+                          <KeyRound className="h-4 w-4" />
+                        </Button>
+                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setEdit(u); setOpen(true); }} title="Edit">
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive"
+                          onClick={() => { if (confirm(`Hapus user "${u.full_name ?? u.email}"?`)) del.mutate(u.id); }} title="Hapus">
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* Pagination */}
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="text-xs text-muted-foreground">
+              Menampilkan {(page1?.rows ?? []).length} dari {totalAll} data
+            </div>
+            <div className="flex items-center gap-1">
+              <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                <ChevronLeft className="h-4 w-4 mr-1" />Previous
+              </Button>
+              <span className="text-sm px-2">Hal. {page} / {totalPages}</span>
+              <Button size="sm" variant="outline" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
+                Next<ChevronRight className="h-4 w-4 ml-1" />
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Log Aktivitas */}
+      <ActivityLogCard />
+
+      {/* Reset PW */}
       <Dialog open={!!resetFor} onOpenChange={(o) => !o && setResetFor(null)}>
         {resetFor && (
           <ResetPasswordDialog
@@ -177,15 +398,120 @@ function UsersPage() {
   );
 }
 
-function SumCard({ title, value, tone }: { title: string; value: number; tone?: string }) {
+// ====================== Activity Log Card ======================
+function ActivityLogCard() {
+  const qc = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [action, setAction] = useState("all");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+
+  const fetchFn = useServerFn(listUserActivity);
+  const { data } = useQuery({
+    queryKey: ["user-activity", { search, action, from, to, page }],
+    queryFn: () => fetchFn({
+      data: {
+        search: search || undefined,
+        action,
+        from: from ? new Date(from).toISOString() : undefined,
+        to: to ? new Date(to + "T23:59:59").toISOString() : undefined,
+        page, pageSize,
+      },
+    }),
+  });
+
+  const total = data?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
   return (
     <Card>
-      <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">{title}</CardTitle></CardHeader>
-      <CardContent><div className={`text-2xl font-bold ${tone ?? ""}`}>{value}</div></CardContent>
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <RefreshCw className="h-4 w-4" /> Log Aktivitas User
+          </CardTitle>
+          <Button size="sm" variant="outline" onClick={() => qc.invalidateQueries({ queryKey: ["user-activity"] })}>
+            <RefreshCw className="h-3.5 w-3.5 mr-1" />Refresh
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            placeholder="Cari berdasarkan email, nama, atau deskripsi…"
+            value={search}
+            onChange={(e) => { setPage(1); setSearch(e.target.value); }}
+            className="flex-1 min-w-[240px]"
+          />
+          <Select value={action} onValueChange={(v) => { setPage(1); setAction(v); }}>
+            <SelectTrigger className="w-[160px]"><SelectValue placeholder="Semua Aksi" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Semua Aksi</SelectItem>
+              {(data?.actions ?? []).map((a: string) => <SelectItem key={a} value={a}>{a}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-muted-foreground">Dari:</span>
+          <Input type="date" value={from} onChange={(e) => { setPage(1); setFrom(e.target.value); }} className="w-[160px]" />
+          <span className="text-muted-foreground">Sampai:</span>
+          <Input type="date" value={to} onChange={(e) => { setPage(1); setTo(e.target.value); }} className="w-[160px]" />
+          {(from || to) && (
+            <Button size="sm" variant="ghost" onClick={() => { setFrom(""); setTo(""); setPage(1); }}>Bersihkan</Button>
+          )}
+        </div>
+
+        <div className="rounded-md border overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/40">
+                <TableHead className="w-[180px]">Waktu</TableHead>
+                <TableHead>User</TableHead>
+                <TableHead className="w-[140px]">Aksi</TableHead>
+                <TableHead>Deskripsi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(data?.rows ?? []).length === 0 && (
+                <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground py-8">Tidak ada log</TableCell></TableRow>
+              )}
+              {(data?.rows ?? []).map((r: any) => (
+                <TableRow key={r.id}>
+                  <TableCell className="text-xs whitespace-nowrap">
+                    {new Date(r.created_at).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm font-medium">{r.user_full_name ?? "—"}</div>
+                    <div className="text-xs text-muted-foreground">{r.user_email ?? "—"}</div>
+                  </TableCell>
+                  <TableCell><Badge variant="secondary" className="text-xs">{r.action ?? "—"}</Badge></TableCell>
+                  <TableCell className="text-sm">{r.description ?? "—"}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div className="text-xs text-muted-foreground">Menampilkan {(data?.rows ?? []).length} dari {total} log</div>
+          <div className="flex items-center gap-1">
+            <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <span className="text-sm px-2">Hal. {page} / {totalPages}</span>
+            <Button size="sm" variant="outline" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
     </Card>
   );
 }
 
+// ====================== Dialogs ======================
 function UserFormDialog({ edit, onSubmit, loading }: { edit: any; onSubmit: (v: any) => void; loading: boolean }) {
   const [form, setForm] = useState<any>(() => ({
     email: edit?.email ?? "",
@@ -194,7 +520,7 @@ function UserFormDialog({ edit, onSubmit, loading }: { edit: any; onSubmit: (v: 
     nip: edit?.nip ?? "",
     nis: edit?.nis ?? "",
     is_active: edit?.is_active !== false,
-    roles: edit?.roles ?? ["guru"],
+    roles: edit?.roles ?? ["user"],
   }));
   const set = (k: string, v: any) => setForm((f: any) => ({ ...f, [k]: v }));
   const toggleRole = (r: Role) =>
