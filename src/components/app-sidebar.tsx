@@ -23,6 +23,7 @@ import {
   ClipboardCheck,
   UserCog,
   Activity,
+  ArrowLeftRight,
 } from "lucide-react";
 import {
   Sidebar,
@@ -57,6 +58,7 @@ const items = [
   { title: "TPG", url: "/tpg", icon: Wallet },
   { title: "Notifikasi WA", url: "/notifikasi", icon: MessageSquare },
   { title: "Verval Siswa", url: "/verval", icon: ClipboardCheck },
+  { title: "Mutasi Siswa", url: "/mutasi", icon: ArrowLeftRight },
   { title: "KBM", url: "/kbm", icon: BookOpen },
   { title: "Master Data", url: "/master", icon: Users },
   { title: "Manajemen User", url: "/users", icon: UserCog },

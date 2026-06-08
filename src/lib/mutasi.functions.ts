@@ -1,0 +1,228 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+// ============ ROMBEL TRANSFERS ============
+export const listRombelTransfers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { search?: string } = {}) => d)
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: rows, error } = await supabase
+      .from("student_rombel_transfers")
+      .select("*, students(name, nis), asal:rombel!student_rombel_transfers_rombel_asal_id_fkey(name), tujuan:rombel!student_rombel_transfers_rombel_tujuan_id_fkey(name)")
+      .order("created_at", { ascending: false })
+      .limit(300);
+    if (error) {
+      // fallback without joined names
+      const { data: rows2, error: e2 } = await supabase
+        .from("student_rombel_transfers")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(300);
+      if (e2) throw new Error(e2.message);
+      return rows2 ?? [];
+    }
+    const filtered = (rows ?? []).filter((r: any) => {
+      if (!data.search) return true;
+      const s = data.search.toLowerCase();
+      return (
+        r.students?.name?.toLowerCase().includes(s) ||
+        r.students?.nis?.toLowerCase().includes(s)
+      );
+    });
+    return filtered;
+  });
+
+export const upsertRombelTransfer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: {
+    id?: string;
+    student_id: string;
+    rombel_asal_id?: string;
+    rombel_tujuan_id: string;
+    tanggal_pindah?: string;
+    alasan?: string;
+    dapodik_status?: string;
+    dapodik_tanggal?: string;
+  }) => d)
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const payload: any = { ...data, created_by: userId };
+    if (data.id) {
+      delete payload.created_by;
+      const { error } = await supabase.from("student_rombel_transfers").update(payload).eq("id", data.id);
+      if (error) throw new Error(error.message);
+    } else {
+      delete payload.id;
+      const { error } = await supabase.from("student_rombel_transfers").insert(payload);
+      if (error) throw new Error(error.message);
+    }
+    // Optionally update student's rombel
+    if (data.rombel_tujuan_id) {
+      await supabase.from("students").update({ rombel_id: data.rombel_tujuan_id }).eq("id", data.student_id);
+    }
+    return { ok: true };
+  });
+
+export const deleteRombelTransfer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => d)
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("student_rombel_transfers").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+// ============ RESIGNATIONS ============
+export const listResignations = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { search?: string } = {}) => d)
+  .handler(async ({ data, context }) => {
+    let q = context.supabase
+      .from("student_resignations")
+      .select("*, students(name, nis), rombel(name)")
+      .order("created_at", { ascending: false })
+      .limit(300);
+    if (data.search) {
+      const s = `%${data.search}%`;
+      q = q.or(`student_name.ilike.${s},student_nis.ilike.${s},alasan.ilike.${s}`);
+    }
+    const { data: rows, error } = await q;
+    if (error) throw new Error(error.message);
+    return rows ?? [];
+  });
+
+export const upsertResignation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: {
+    id?: string;
+    student_id?: string;
+    rombel_id?: string;
+    student_name?: string;
+    student_nis?: string;
+    tanggal_surat?: string;
+    alasan?: string;
+    file_surat?: string;
+    dapodik_status?: string;
+    dapodik_tanggal?: string;
+  }) => d)
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const payload: any = { ...data, created_by: userId };
+    if (data.id) {
+      delete payload.created_by;
+      const { error } = await supabase.from("student_resignations").update(payload).eq("id", data.id);
+      if (error) throw new Error(error.message);
+    } else {
+      delete payload.id;
+      const { error } = await supabase.from("student_resignations").insert(payload);
+      if (error) throw new Error(error.message);
+    }
+    return { ok: true };
+  });
+
+export const deleteResignation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => d)
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("student_resignations").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+// ============ TRANSFERS OUT (Pindah Sekolah) ============
+export const listTransfersOut = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { search?: string } = {}) => d)
+  .handler(async ({ data, context }) => {
+    let q = context.supabase
+      .from("student_transfers_out")
+      .select("*, students(name, nis), rombel(name)")
+      .order("created_at", { ascending: false })
+      .limit(300);
+    if (data.search) {
+      const s = `%${data.search}%`;
+      q = q.or(`student_name.ilike.${s},student_nis.ilike.${s},sekolah_tujuan.ilike.${s}`);
+    }
+    const { data: rows, error } = await q;
+    if (error) throw new Error(error.message);
+    return rows ?? [];
+  });
+
+export const upsertTransferOut = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: {
+    id?: string;
+    student_id?: string;
+    rombel_id?: string;
+    student_name?: string;
+    student_nis?: string;
+    sekolah_tujuan?: string;
+    tanggal_surat_pindah?: string;
+    tanggal_diterima_tujuan?: string;
+    file_surat?: string;
+    dapodik_status?: string;
+    dapodik_tanggal?: string;
+  }) => d)
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const payload: any = { ...data, created_by: userId };
+    if (data.id) {
+      delete payload.created_by;
+      const { error } = await supabase.from("student_transfers_out").update(payload).eq("id", data.id);
+      if (error) throw new Error(error.message);
+    } else {
+      delete payload.id;
+      const { error } = await supabase.from("student_transfers_out").insert(payload);
+      if (error) throw new Error(error.message);
+    }
+    return { ok: true };
+  });
+
+export const deleteTransferOut = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => d)
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("student_transfers_out").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+// ============ HELPERS ============
+export const listStudentsForMutasi = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("students")
+      .select("id, name, nis, rombel_id, rombel(name)")
+      .order("name");
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
+
+export const listRombelForMutasi = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("rombel")
+      .select("id, name, tingkat")
+      .order("name");
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
+
+export const mutasiSummary = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase } = context;
+    const [{ count: rombelCnt }, { count: resignCnt }, { count: outCnt }] = await Promise.all([
+      supabase.from("student_rombel_transfers").select("id", { count: "exact", head: true }),
+      supabase.from("student_resignations").select("id", { count: "exact", head: true }),
+      supabase.from("student_transfers_out").select("id", { count: "exact", head: true }),
+    ]);
+    return {
+      rombel: rombelCnt ?? 0,
+      resign: resignCnt ?? 0,
+      out: outCnt ?? 0,
+    };
+  });
