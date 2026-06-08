@@ -17,21 +17,28 @@ import { Route as AuthenticatedUsersRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedTpgRouteImport } from './routes/_authenticated/tpg'
 import { Route as AuthenticatedSpRouteImport } from './routes/_authenticated/sp'
 import { Route as AuthenticatedSarprasRouteImport } from './routes/_authenticated/sarpras'
+import { Route as AuthenticatedRombelKhususRouteImport } from './routes/_authenticated/rombel-khusus'
+import { Route as AuthenticatedRombelRouteImport } from './routes/_authenticated/rombel'
 import { Route as AuthenticatedRevisiPresensiRouteImport } from './routes/_authenticated/revisi-presensi'
 import { Route as AuthenticatedPresensiRouteImport } from './routes/_authenticated/presensi'
 import { Route as AuthenticatedPersuratanRouteImport } from './routes/_authenticated/persuratan'
 import { Route as AuthenticatedPerpusRouteImport } from './routes/_authenticated/perpus'
+import { Route as AuthenticatedPeriodeRouteImport } from './routes/_authenticated/periode'
 import { Route as AuthenticatedPengaturanRouteImport } from './routes/_authenticated/pengaturan'
 import { Route as AuthenticatedNotifikasiRouteImport } from './routes/_authenticated/notifikasi'
 import { Route as AuthenticatedMutasiRouteImport } from './routes/_authenticated/mutasi'
 import { Route as AuthenticatedMasterRouteImport } from './routes/_authenticated/master'
+import { Route as AuthenticatedMapelRouteImport } from './routes/_authenticated/mapel'
 import { Route as AuthenticatedLaporanPresensiRouteImport } from './routes/_authenticated/laporan-presensi'
+import { Route as AuthenticatedKonsentrasiRouteImport } from './routes/_authenticated/konsentrasi'
 import { Route as AuthenticatedKeterlambatanRouteImport } from './routes/_authenticated/keterlambatan'
 import { Route as AuthenticatedKbmRouteImport } from './routes/_authenticated/kbm'
 import { Route as AuthenticatedJadwalRouteImport } from './routes/_authenticated/jadwal'
 import { Route as AuthenticatedImportRouteImport } from './routes/_authenticated/import'
 import { Route as AuthenticatedHariEfektifRouteImport } from './routes/_authenticated/hari-efektif'
 import { Route as AuthenticatedGuruIzinRouteImport } from './routes/_authenticated/guru-izin'
+import { Route as AuthenticatedGuruRouteImport } from './routes/_authenticated/guru'
+import { Route as AuthenticatedDenahRouteImport } from './routes/_authenticated/denah'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedBerkasRouteImport } from './routes/_authenticated/berkas'
 import { Route as AuthenticatedAktivitasRouteImport } from './routes/_authenticated/aktivitas'
@@ -75,6 +82,17 @@ const AuthenticatedSarprasRoute = AuthenticatedSarprasRouteImport.update({
   path: '/sarpras',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRombelKhususRoute =
+  AuthenticatedRombelKhususRouteImport.update({
+    id: '/rombel-khusus',
+    path: '/rombel-khusus',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRombelRoute = AuthenticatedRombelRouteImport.update({
+  id: '/rombel',
+  path: '/rombel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRevisiPresensiRoute =
   AuthenticatedRevisiPresensiRouteImport.update({
     id: '/revisi-presensi',
@@ -94,6 +112,11 @@ const AuthenticatedPersuratanRoute = AuthenticatedPersuratanRouteImport.update({
 const AuthenticatedPerpusRoute = AuthenticatedPerpusRouteImport.update({
   id: '/perpus',
   path: '/perpus',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPeriodeRoute = AuthenticatedPeriodeRouteImport.update({
+  id: '/periode',
+  path: '/periode',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPengaturanRoute = AuthenticatedPengaturanRouteImport.update({
@@ -116,10 +139,21 @@ const AuthenticatedMasterRoute = AuthenticatedMasterRouteImport.update({
   path: '/master',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMapelRoute = AuthenticatedMapelRouteImport.update({
+  id: '/mapel',
+  path: '/mapel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedLaporanPresensiRoute =
   AuthenticatedLaporanPresensiRouteImport.update({
     id: '/laporan-presensi',
     path: '/laporan-presensi',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedKonsentrasiRoute =
+  AuthenticatedKonsentrasiRouteImport.update({
+    id: '/konsentrasi',
+    path: '/konsentrasi',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedKeterlambatanRoute =
@@ -154,6 +188,16 @@ const AuthenticatedGuruIzinRoute = AuthenticatedGuruIzinRouteImport.update({
   path: '/guru-izin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedGuruRoute = AuthenticatedGuruRouteImport.update({
+  id: '/guru',
+  path: '/guru',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDenahRoute = AuthenticatedDenahRouteImport.update({
+  id: '/denah',
+  path: '/denah',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -176,21 +220,28 @@ export interface FileRoutesByFullPath {
   '/aktivitas': typeof AuthenticatedAktivitasRoute
   '/berkas': typeof AuthenticatedBerkasRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/denah': typeof AuthenticatedDenahRoute
+  '/guru': typeof AuthenticatedGuruRoute
   '/guru-izin': typeof AuthenticatedGuruIzinRoute
   '/hari-efektif': typeof AuthenticatedHariEfektifRoute
   '/import': typeof AuthenticatedImportRoute
   '/jadwal': typeof AuthenticatedJadwalRoute
   '/kbm': typeof AuthenticatedKbmRoute
   '/keterlambatan': typeof AuthenticatedKeterlambatanRoute
+  '/konsentrasi': typeof AuthenticatedKonsentrasiRoute
   '/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
+  '/mapel': typeof AuthenticatedMapelRoute
   '/master': typeof AuthenticatedMasterRoute
   '/mutasi': typeof AuthenticatedMutasiRoute
   '/notifikasi': typeof AuthenticatedNotifikasiRoute
   '/pengaturan': typeof AuthenticatedPengaturanRoute
+  '/periode': typeof AuthenticatedPeriodeRoute
   '/perpus': typeof AuthenticatedPerpusRoute
   '/persuratan': typeof AuthenticatedPersuratanRoute
   '/presensi': typeof AuthenticatedPresensiRoute
   '/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
+  '/rombel': typeof AuthenticatedRombelRoute
+  '/rombel-khusus': typeof AuthenticatedRombelKhususRoute
   '/sarpras': typeof AuthenticatedSarprasRoute
   '/sp': typeof AuthenticatedSpRoute
   '/tpg': typeof AuthenticatedTpgRoute
@@ -203,21 +254,28 @@ export interface FileRoutesByTo {
   '/aktivitas': typeof AuthenticatedAktivitasRoute
   '/berkas': typeof AuthenticatedBerkasRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/denah': typeof AuthenticatedDenahRoute
+  '/guru': typeof AuthenticatedGuruRoute
   '/guru-izin': typeof AuthenticatedGuruIzinRoute
   '/hari-efektif': typeof AuthenticatedHariEfektifRoute
   '/import': typeof AuthenticatedImportRoute
   '/jadwal': typeof AuthenticatedJadwalRoute
   '/kbm': typeof AuthenticatedKbmRoute
   '/keterlambatan': typeof AuthenticatedKeterlambatanRoute
+  '/konsentrasi': typeof AuthenticatedKonsentrasiRoute
   '/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
+  '/mapel': typeof AuthenticatedMapelRoute
   '/master': typeof AuthenticatedMasterRoute
   '/mutasi': typeof AuthenticatedMutasiRoute
   '/notifikasi': typeof AuthenticatedNotifikasiRoute
   '/pengaturan': typeof AuthenticatedPengaturanRoute
+  '/periode': typeof AuthenticatedPeriodeRoute
   '/perpus': typeof AuthenticatedPerpusRoute
   '/persuratan': typeof AuthenticatedPersuratanRoute
   '/presensi': typeof AuthenticatedPresensiRoute
   '/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
+  '/rombel': typeof AuthenticatedRombelRoute
+  '/rombel-khusus': typeof AuthenticatedRombelKhususRoute
   '/sarpras': typeof AuthenticatedSarprasRoute
   '/sp': typeof AuthenticatedSpRoute
   '/tpg': typeof AuthenticatedTpgRoute
@@ -232,21 +290,28 @@ export interface FileRoutesById {
   '/_authenticated/aktivitas': typeof AuthenticatedAktivitasRoute
   '/_authenticated/berkas': typeof AuthenticatedBerkasRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/denah': typeof AuthenticatedDenahRoute
+  '/_authenticated/guru': typeof AuthenticatedGuruRoute
   '/_authenticated/guru-izin': typeof AuthenticatedGuruIzinRoute
   '/_authenticated/hari-efektif': typeof AuthenticatedHariEfektifRoute
   '/_authenticated/import': typeof AuthenticatedImportRoute
   '/_authenticated/jadwal': typeof AuthenticatedJadwalRoute
   '/_authenticated/kbm': typeof AuthenticatedKbmRoute
   '/_authenticated/keterlambatan': typeof AuthenticatedKeterlambatanRoute
+  '/_authenticated/konsentrasi': typeof AuthenticatedKonsentrasiRoute
   '/_authenticated/laporan-presensi': typeof AuthenticatedLaporanPresensiRoute
+  '/_authenticated/mapel': typeof AuthenticatedMapelRoute
   '/_authenticated/master': typeof AuthenticatedMasterRoute
   '/_authenticated/mutasi': typeof AuthenticatedMutasiRoute
   '/_authenticated/notifikasi': typeof AuthenticatedNotifikasiRoute
   '/_authenticated/pengaturan': typeof AuthenticatedPengaturanRoute
+  '/_authenticated/periode': typeof AuthenticatedPeriodeRoute
   '/_authenticated/perpus': typeof AuthenticatedPerpusRoute
   '/_authenticated/persuratan': typeof AuthenticatedPersuratanRoute
   '/_authenticated/presensi': typeof AuthenticatedPresensiRoute
   '/_authenticated/revisi-presensi': typeof AuthenticatedRevisiPresensiRoute
+  '/_authenticated/rombel': typeof AuthenticatedRombelRoute
+  '/_authenticated/rombel-khusus': typeof AuthenticatedRombelKhususRoute
   '/_authenticated/sarpras': typeof AuthenticatedSarprasRoute
   '/_authenticated/sp': typeof AuthenticatedSpRoute
   '/_authenticated/tpg': typeof AuthenticatedTpgRoute
@@ -261,21 +326,28 @@ export interface FileRouteTypes {
     | '/aktivitas'
     | '/berkas'
     | '/dashboard'
+    | '/denah'
+    | '/guru'
     | '/guru-izin'
     | '/hari-efektif'
     | '/import'
     | '/jadwal'
     | '/kbm'
     | '/keterlambatan'
+    | '/konsentrasi'
     | '/laporan-presensi'
+    | '/mapel'
     | '/master'
     | '/mutasi'
     | '/notifikasi'
     | '/pengaturan'
+    | '/periode'
     | '/perpus'
     | '/persuratan'
     | '/presensi'
     | '/revisi-presensi'
+    | '/rombel'
+    | '/rombel-khusus'
     | '/sarpras'
     | '/sp'
     | '/tpg'
@@ -288,21 +360,28 @@ export interface FileRouteTypes {
     | '/aktivitas'
     | '/berkas'
     | '/dashboard'
+    | '/denah'
+    | '/guru'
     | '/guru-izin'
     | '/hari-efektif'
     | '/import'
     | '/jadwal'
     | '/kbm'
     | '/keterlambatan'
+    | '/konsentrasi'
     | '/laporan-presensi'
+    | '/mapel'
     | '/master'
     | '/mutasi'
     | '/notifikasi'
     | '/pengaturan'
+    | '/periode'
     | '/perpus'
     | '/persuratan'
     | '/presensi'
     | '/revisi-presensi'
+    | '/rombel'
+    | '/rombel-khusus'
     | '/sarpras'
     | '/sp'
     | '/tpg'
@@ -316,21 +395,28 @@ export interface FileRouteTypes {
     | '/_authenticated/aktivitas'
     | '/_authenticated/berkas'
     | '/_authenticated/dashboard'
+    | '/_authenticated/denah'
+    | '/_authenticated/guru'
     | '/_authenticated/guru-izin'
     | '/_authenticated/hari-efektif'
     | '/_authenticated/import'
     | '/_authenticated/jadwal'
     | '/_authenticated/kbm'
     | '/_authenticated/keterlambatan'
+    | '/_authenticated/konsentrasi'
     | '/_authenticated/laporan-presensi'
+    | '/_authenticated/mapel'
     | '/_authenticated/master'
     | '/_authenticated/mutasi'
     | '/_authenticated/notifikasi'
     | '/_authenticated/pengaturan'
+    | '/_authenticated/periode'
     | '/_authenticated/perpus'
     | '/_authenticated/persuratan'
     | '/_authenticated/presensi'
     | '/_authenticated/revisi-presensi'
+    | '/_authenticated/rombel'
+    | '/_authenticated/rombel-khusus'
     | '/_authenticated/sarpras'
     | '/_authenticated/sp'
     | '/_authenticated/tpg'
@@ -402,6 +488,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSarprasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/rombel-khusus': {
+      id: '/_authenticated/rombel-khusus'
+      path: '/rombel-khusus'
+      fullPath: '/rombel-khusus'
+      preLoaderRoute: typeof AuthenticatedRombelKhususRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rombel': {
+      id: '/_authenticated/rombel'
+      path: '/rombel'
+      fullPath: '/rombel'
+      preLoaderRoute: typeof AuthenticatedRombelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/revisi-presensi': {
       id: '/_authenticated/revisi-presensi'
       path: '/revisi-presensi'
@@ -428,6 +528,13 @@ declare module '@tanstack/react-router' {
       path: '/perpus'
       fullPath: '/perpus'
       preLoaderRoute: typeof AuthenticatedPerpusRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/periode': {
+      id: '/_authenticated/periode'
+      path: '/periode'
+      fullPath: '/periode'
+      preLoaderRoute: typeof AuthenticatedPeriodeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pengaturan': {
@@ -458,11 +565,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMasterRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mapel': {
+      id: '/_authenticated/mapel'
+      path: '/mapel'
+      fullPath: '/mapel'
+      preLoaderRoute: typeof AuthenticatedMapelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/laporan-presensi': {
       id: '/_authenticated/laporan-presensi'
       path: '/laporan-presensi'
       fullPath: '/laporan-presensi'
       preLoaderRoute: typeof AuthenticatedLaporanPresensiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/konsentrasi': {
+      id: '/_authenticated/konsentrasi'
+      path: '/konsentrasi'
+      fullPath: '/konsentrasi'
+      preLoaderRoute: typeof AuthenticatedKonsentrasiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/keterlambatan': {
@@ -507,6 +628,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGuruIzinRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/guru': {
+      id: '/_authenticated/guru'
+      path: '/guru'
+      fullPath: '/guru'
+      preLoaderRoute: typeof AuthenticatedGuruRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/denah': {
+      id: '/_authenticated/denah'
+      path: '/denah'
+      fullPath: '/denah'
+      preLoaderRoute: typeof AuthenticatedDenahRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -535,21 +670,28 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAktivitasRoute: typeof AuthenticatedAktivitasRoute
   AuthenticatedBerkasRoute: typeof AuthenticatedBerkasRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDenahRoute: typeof AuthenticatedDenahRoute
+  AuthenticatedGuruRoute: typeof AuthenticatedGuruRoute
   AuthenticatedGuruIzinRoute: typeof AuthenticatedGuruIzinRoute
   AuthenticatedHariEfektifRoute: typeof AuthenticatedHariEfektifRoute
   AuthenticatedImportRoute: typeof AuthenticatedImportRoute
   AuthenticatedJadwalRoute: typeof AuthenticatedJadwalRoute
   AuthenticatedKbmRoute: typeof AuthenticatedKbmRoute
   AuthenticatedKeterlambatanRoute: typeof AuthenticatedKeterlambatanRoute
+  AuthenticatedKonsentrasiRoute: typeof AuthenticatedKonsentrasiRoute
   AuthenticatedLaporanPresensiRoute: typeof AuthenticatedLaporanPresensiRoute
+  AuthenticatedMapelRoute: typeof AuthenticatedMapelRoute
   AuthenticatedMasterRoute: typeof AuthenticatedMasterRoute
   AuthenticatedMutasiRoute: typeof AuthenticatedMutasiRoute
   AuthenticatedNotifikasiRoute: typeof AuthenticatedNotifikasiRoute
   AuthenticatedPengaturanRoute: typeof AuthenticatedPengaturanRoute
+  AuthenticatedPeriodeRoute: typeof AuthenticatedPeriodeRoute
   AuthenticatedPerpusRoute: typeof AuthenticatedPerpusRoute
   AuthenticatedPersuratanRoute: typeof AuthenticatedPersuratanRoute
   AuthenticatedPresensiRoute: typeof AuthenticatedPresensiRoute
   AuthenticatedRevisiPresensiRoute: typeof AuthenticatedRevisiPresensiRoute
+  AuthenticatedRombelRoute: typeof AuthenticatedRombelRoute
+  AuthenticatedRombelKhususRoute: typeof AuthenticatedRombelKhususRoute
   AuthenticatedSarprasRoute: typeof AuthenticatedSarprasRoute
   AuthenticatedSpRoute: typeof AuthenticatedSpRoute
   AuthenticatedTpgRoute: typeof AuthenticatedTpgRoute
@@ -561,21 +703,28 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAktivitasRoute: AuthenticatedAktivitasRoute,
   AuthenticatedBerkasRoute: AuthenticatedBerkasRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDenahRoute: AuthenticatedDenahRoute,
+  AuthenticatedGuruRoute: AuthenticatedGuruRoute,
   AuthenticatedGuruIzinRoute: AuthenticatedGuruIzinRoute,
   AuthenticatedHariEfektifRoute: AuthenticatedHariEfektifRoute,
   AuthenticatedImportRoute: AuthenticatedImportRoute,
   AuthenticatedJadwalRoute: AuthenticatedJadwalRoute,
   AuthenticatedKbmRoute: AuthenticatedKbmRoute,
   AuthenticatedKeterlambatanRoute: AuthenticatedKeterlambatanRoute,
+  AuthenticatedKonsentrasiRoute: AuthenticatedKonsentrasiRoute,
   AuthenticatedLaporanPresensiRoute: AuthenticatedLaporanPresensiRoute,
+  AuthenticatedMapelRoute: AuthenticatedMapelRoute,
   AuthenticatedMasterRoute: AuthenticatedMasterRoute,
   AuthenticatedMutasiRoute: AuthenticatedMutasiRoute,
   AuthenticatedNotifikasiRoute: AuthenticatedNotifikasiRoute,
   AuthenticatedPengaturanRoute: AuthenticatedPengaturanRoute,
+  AuthenticatedPeriodeRoute: AuthenticatedPeriodeRoute,
   AuthenticatedPerpusRoute: AuthenticatedPerpusRoute,
   AuthenticatedPersuratanRoute: AuthenticatedPersuratanRoute,
   AuthenticatedPresensiRoute: AuthenticatedPresensiRoute,
   AuthenticatedRevisiPresensiRoute: AuthenticatedRevisiPresensiRoute,
+  AuthenticatedRombelRoute: AuthenticatedRombelRoute,
+  AuthenticatedRombelKhususRoute: AuthenticatedRombelKhususRoute,
   AuthenticatedSarprasRoute: AuthenticatedSarprasRoute,
   AuthenticatedSpRoute: AuthenticatedSpRoute,
   AuthenticatedTpgRoute: AuthenticatedTpgRoute,
