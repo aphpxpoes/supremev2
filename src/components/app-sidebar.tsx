@@ -1,4 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   LayoutDashboard,
   CalendarCheck,
@@ -24,6 +25,13 @@ import {
   UserCog,
   Activity,
   ArrowLeftRight,
+  School,
+  ChevronDown,
+  Layers,
+  Briefcase,
+  Map as MapIcon,
+  Bell,
+  CalendarClock,
 } from "lucide-react";
 import {
   Sidebar,
@@ -36,25 +44,49 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
-const items = [
+type LeafItem = { title: string; url: string; icon: any };
+type GroupItem = { title: string; icon: any; children: LeafItem[] };
+type MenuItem = LeafItem | GroupItem;
+
+const isGroup = (i: MenuItem): i is GroupItem => "children" in i;
+
+const items: MenuItem[] = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Presensi", url: "/presensi", icon: CalendarCheck },
   { title: "Laporan Presensi", url: "/laporan-presensi", icon: FileBarChart },
   { title: "Revisi Presensi", url: "/revisi-presensi", icon: FileBarChart },
   { title: "Keterlambatan", url: "/keterlambatan", icon: Clock },
   { title: "Surat Peringatan", url: "/sp", icon: AlertTriangle },
-  { title: "Jadwal Pelajaran", url: "/jadwal", icon: CalendarDays },
+  {
+    title: "Manajemen Sekolah",
+    icon: School,
+    children: [
+      { title: "Manajemen Rombel", url: "/rombel", icon: GraduationCap },
+      { title: "Rombel Khusus", url: "/rombel-khusus", icon: Layers },
+      { title: "Konsentrasi Keahlian", url: "/konsentrasi", icon: Briefcase },
+      { title: "Manajemen Mata Pelajaran", url: "/mapel", icon: BookOpen },
+      { title: "Manajemen Guru", url: "/guru", icon: Users },
+      { title: "Jadwal Pelajaran", url: "/jadwal", icon: CalendarDays },
+      { title: "Manajemen Denah", url: "/denah", icon: MapIcon },
+      { title: "Manajemen Hari Efektif", url: "/hari-efektif", icon: CalendarRange },
+      { title: "Manajemen Notifikasi", url: "/notifikasi", icon: Bell },
+      { title: "Manajemen Periode", url: "/periode", icon: CalendarClock },
+    ],
+  },
   { title: "Berkas Pembelajaran", url: "/berkas", icon: FolderOpen },
   { title: "Izin Guru", url: "/guru-izin", icon: UserCheck },
   { title: "Perpustakaan", url: "/perpus", icon: Library },
   { title: "Persuratan", url: "/persuratan", icon: Mail },
   { title: "Sarpras", url: "/sarpras", icon: Building2 },
-  { title: "Hari Efektif", url: "/hari-efektif", icon: CalendarRange },
   { title: "TPG", url: "/tpg", icon: Wallet },
   { title: "Notifikasi WA", url: "/notifikasi", icon: MessageSquare },
   { title: "Verval Siswa", url: "/verval", icon: ClipboardCheck },
@@ -79,6 +111,8 @@ export function AppSidebar() {
     navigate({ to: "/auth", replace: true });
   };
 
+  const isActive = (url: string) => pathname === url || pathname.startsWith(url + "/");
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border">
@@ -99,19 +133,20 @@ export function AppSidebar() {
           <SidebarGroupLabel>Menu</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => {
-                const active = pathname === item.url || pathname.startsWith(item.url + "/");
-                return (
+              {items.map((item) =>
+                isGroup(item) ? (
+                  <GroupMenu key={item.title} item={item} collapsed={collapsed} isActive={isActive} />
+                ) : (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={active}>
+                    <SidebarMenuButton asChild isActive={isActive(item.url)}>
                       <Link to={item.url} className="flex items-center gap-2">
                         <item.icon className="h-4 w-4" />
                         {!collapsed && <span>{item.title}</span>}
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                );
-              })}
+                ),
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -127,5 +162,54 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
+  );
+}
+
+function GroupMenu({
+  item,
+  collapsed,
+  isActive,
+}: {
+  item: GroupItem;
+  collapsed: boolean;
+  isActive: (url: string) => boolean;
+}) {
+  const anyActive = item.children.some((c) => isActive(c.url));
+  const [open, setOpen] = useState(anyActive);
+
+  return (
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <SidebarMenuItem>
+        <CollapsibleTrigger asChild>
+          <SidebarMenuButton isActive={anyActive} className="w-full">
+            <item.icon className="h-4 w-4" />
+            {!collapsed && (
+              <>
+                <span className="flex-1 text-left">{item.title}</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
+                />
+              </>
+            )}
+          </SidebarMenuButton>
+        </CollapsibleTrigger>
+        {!collapsed && (
+          <CollapsibleContent>
+            <SidebarMenuSub>
+              {item.children.map((c) => (
+                <SidebarMenuSubItem key={c.title}>
+                  <SidebarMenuSubButton asChild isActive={isActive(c.url)}>
+                    <Link to={c.url} className="flex items-center gap-2">
+                      <c.icon className="h-3.5 w-3.5" />
+                      <span>{c.title}</span>
+                    </Link>
+                  </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+              ))}
+            </SidebarMenuSub>
+          </CollapsibleContent>
+        )}
+      </SidebarMenuItem>
+    </Collapsible>
   );
 }
