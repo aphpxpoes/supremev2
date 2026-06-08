@@ -225,7 +225,7 @@ export const listStudentsForMutasi = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("students")
-      .select("id, name, nis, rombel_id, rombel(name)")
+      .select("id, name, nis, rombel_id")
       .order("name");
     if (error) throw new Error(error.message);
     return data ?? [];
