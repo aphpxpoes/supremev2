@@ -29,7 +29,7 @@ export function CrudTable<T extends { id: string }>(props: {
   search?: (row: T, q: string) => boolean;
   onAdd: () => void;
   onEdit: (row: T) => void;
-  onDelete: (row: T) => void | Promise<void>;
+  onDelete: (row: T) => void | Promise<unknown>;
   addLabel?: string;
   extra?: ReactNode;
 }) {
