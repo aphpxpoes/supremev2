@@ -75,12 +75,44 @@ function downloadXLSX(filename: string, rows: (string | number | null | undefine
 
 async function parseXLSX(file: File): Promise<string[][]> {
   const buf = await file.arrayBuffer();
-  const wb = XLSX.read(buf, { type: "array", cellText: true, raw: false });
+  // cellNF preserves number formats; we read each cell manually for max fidelity
+  const wb = XLSX.read(buf, { type: "array", cellNF: true, cellText: true });
   const ws = wb.Sheets[wb.SheetNames[0]];
-  const aoa = XLSX.utils.sheet_to_json<any[]>(ws, { header: 1, raw: false, defval: "" });
-  return aoa
-    .map((r) => r.map((c) => String(c ?? "").trim()))
-    .filter((r) => r.some((x) => x.length));
+  if (!ws || !ws["!ref"]) return [];
+  const range = XLSX.utils.decode_range(ws["!ref"]);
+
+  // Detect header row (row 0) and which columns must stay as TEXT
+  const TEXT_KEYS = new Set(["nisn", "nis", "wali_kelas_nip", "nip"]);
+  const textCols = new Set<number>();
+  for (let C = range.s.c; C <= range.e.c; C++) {
+    const h = ws[XLSX.utils.encode_cell({ r: range.s.r, c: C })];
+    const hv = h ? String(h.w ?? h.v ?? "").trim().toLowerCase() : "";
+    if (TEXT_KEYS.has(hv)) textCols.add(C);
+  }
+
+  const rows: string[][] = [];
+  for (let R = range.s.r; R <= range.e.r; R++) {
+    const row: string[] = [];
+    for (let C = range.s.c; C <= range.e.c; C++) {
+      const cell = ws[XLSX.utils.encode_cell({ r: R, c: C })];
+      let val = "";
+      if (cell && cell.v != null) {
+        if (textCols.has(C) && typeof cell.v === "number") {
+          // Force integer text: never scientific notation, never trailing .0
+          val = Number.isFinite(cell.v)
+            ? (Number.isInteger(cell.v) ? cell.v.toFixed(0) : String(cell.v))
+            : "";
+        } else if (cell.w != null) {
+          val = String(cell.w);
+        } else {
+          val = String(cell.v);
+        }
+      }
+      row.push(val.trim());
+    }
+    if (row.some((x) => x.length)) rows.push(row);
+  }
+  return rows;
 }
 
 export function RombelPage({ khusus = false }: { khusus?: boolean }) {
