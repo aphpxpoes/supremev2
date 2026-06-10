@@ -48,41 +48,39 @@ type Student = {
   gender: string | null;
 };
 
-function downloadCSV(filename: string, rows: (string | number | null | undefined)[][]) {
-  const csv = rows
-    .map((r) => r.map((c) => {
-      const s = c == null ? "" : String(c);
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    }).join(","))
-    .join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = filename; a.click();
-  URL.revokeObjectURL(url);
-}
-
-function parseCSV(text: string): string[][] {
-  const rows: string[][] = [];
-  let cur: string[] = [];
-  let val = "";
-  let inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (inQuotes) {
-      if (c === '"' && text[i + 1] === '"') { val += '"'; i++; }
-      else if (c === '"') inQuotes = false;
-      else val += c;
-    } else {
-      if (c === '"') inQuotes = true;
-      else if (c === ",") { cur.push(val); val = ""; }
-      else if (c === "\n") { cur.push(val); rows.push(cur); cur = []; val = ""; }
-      else if (c === "\r") { /* skip */ }
-      else val += c;
+function downloadXLSX(filename: string, rows: (string | number | null | undefined)[][]) {
+  const aoa = rows.map((r) => r.map((c) => (c == null ? "" : c)));
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const header = (rows[0] ?? []).map((h) => String(h ?? "").toLowerCase());
+  // Force ID-like columns to TEXT so leading zeros / long digits aren't mangled
+  const textCols = ["nisn", "nis", "wali_kelas_nip"]
+    .map((k) => header.indexOf(k))
+    .filter((i) => i >= 0);
+  const range = XLSX.utils.decode_range(ws["!ref"] ?? "A1");
+  for (let R = 1; R <= range.e.r; R++) {
+    for (const C of textCols) {
+      const addr = XLSX.utils.encode_cell({ r: R, c: C });
+      const cell = ws[addr];
+      if (cell && cell.v != null && cell.v !== "") {
+        cell.t = "s";
+        cell.v = String(cell.v);
+        cell.z = "@";
+      }
     }
   }
-  if (val.length || cur.length) { cur.push(val); rows.push(cur); }
-  return rows.filter((r) => r.some((x) => x.trim().length));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+  XLSX.writeFile(wb, filename);
+}
+
+async function parseXLSX(file: File): Promise<string[][]> {
+  const buf = await file.arrayBuffer();
+  const wb = XLSX.read(buf, { type: "array", cellText: true, raw: false });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const aoa = XLSX.utils.sheet_to_json<any[]>(ws, { header: 1, raw: false, defval: "" });
+  return aoa
+    .map((r) => r.map((c) => String(c ?? "").trim()))
+    .filter((r) => r.some((x) => x.length));
 }
 
 export function RombelPage({ khusus = false }: { khusus?: boolean }) {
