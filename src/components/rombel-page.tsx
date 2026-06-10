@@ -192,9 +192,9 @@ export function RombelPage({ khusus = false }: { khusus?: boolean }) {
 
   return (
     <>
-      <input ref={fileInputs.nisn} type="file" accept=".csv" hidden onChange={(e) => e.target.files?.[0] && handleFile("nisn", e.target.files[0]).then(() => (e.target.value = ""))} />
-      <input ref={fileInputs.murid} type="file" accept=".csv" hidden onChange={(e) => e.target.files?.[0] && handleFile("murid", e.target.files[0]).then(() => (e.target.value = ""))} />
-      <input ref={fileInputs.rombel} type="file" accept=".csv" hidden onChange={(e) => e.target.files?.[0] && handleFile("rombel", e.target.files[0]).then(() => (e.target.value = ""))} />
+      <input ref={fileInputs.nisn} type="file" accept=".xlsx,.xls" hidden onChange={(e) => e.target.files?.[0] && handleFile("nisn", e.target.files[0]).then(() => (e.target.value = ""))} />
+      <input ref={fileInputs.murid} type="file" accept=".xlsx,.xls" hidden onChange={(e) => e.target.files?.[0] && handleFile("murid", e.target.files[0]).then(() => (e.target.value = ""))} />
+      <input ref={fileInputs.rombel} type="file" accept=".xlsx,.xls" hidden onChange={(e) => e.target.files?.[0] && handleFile("rombel", e.target.files[0]).then(() => (e.target.value = ""))} />
 
       <CrudTable<Row>
         title={khusus ? "Rombel Khusus" : "Manajemen Rombel"}
