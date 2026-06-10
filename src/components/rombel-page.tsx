@@ -126,26 +126,26 @@ export function RombelPage({ khusus = false }: { khusus?: boolean }) {
   async function handleExportRombel() {
     const rows: any[][] = [["name", "tingkat", "konsentrasi_keahlian", "wali_kelas_name", "wali_kelas_nip", "is_khusus"]];
     data.forEach((r) => rows.push([r.name, r.tingkat, r.konsentrasi_keahlian, r.wali_kelas_name, r.wali_kelas_nip, r.is_khusus ? "true" : "false"]));
-    downloadCSV("rombel.csv", rows);
+    downloadXLSX("rombel.xlsx", rows);
   }
 
   async function handleExportMurid() {
     const all = (await allStudentsFn({})) as any[];
     const rows: any[][] = [["name", "nis", "nisn", "gender", "rombel_name"]];
     all.forEach((s) => rows.push([s.name, s.nis, s.nisn, s.gender, s.rombel_nama]));
-    downloadCSV("daftar-murid.csv", rows);
+    downloadXLSX("daftar-murid.xlsx", rows);
   }
 
   function handleTemplateNisn() {
-    downloadCSV("template-nisn.csv", [["nisn"], ["1234567890"], ["0987654321"]]);
+    downloadXLSX("template-nisn.xlsx", [["nisn"], ["1234567890"], ["0987654321"]]);
   }
 
   async function handleFile(kind: "nisn" | "murid" | "rombel", f: File) {
-    const text = await f.text();
-    const parsed = parseCSV(text);
+    const parsed = await parseXLSX(f);
     if (!parsed.length) { toast.error("File kosong"); return; }
     const [header, ...body] = parsed;
-    const idx = (k: string) => header.findIndex((h) => h.trim().toLowerCase() === k);
+    const idx = (k: string) => header.findIndex((h: string) => h.trim().toLowerCase() === k);
+
 
     try {
       if (kind === "nisn") {
