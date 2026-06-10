@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
+import * as XLSX from "xlsx";
 import { CrudTable } from "@/components/crud-table";
 import {
   Dialog,
@@ -47,41 +48,39 @@ type Student = {
   gender: string | null;
 };
 
-function downloadCSV(filename: string, rows: (string | number | null | undefined)[][]) {
-  const csv = rows
-    .map((r) => r.map((c) => {
-      const s = c == null ? "" : String(c);
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    }).join(","))
-    .join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = filename; a.click();
-  URL.revokeObjectURL(url);
-}
-
-function parseCSV(text: string): string[][] {
-  const rows: string[][] = [];
-  let cur: string[] = [];
-  let val = "";
-  let inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (inQuotes) {
-      if (c === '"' && text[i + 1] === '"') { val += '"'; i++; }
-      else if (c === '"') inQuotes = false;
-      else val += c;
-    } else {
-      if (c === '"') inQuotes = true;
-      else if (c === ",") { cur.push(val); val = ""; }
-      else if (c === "\n") { cur.push(val); rows.push(cur); cur = []; val = ""; }
-      else if (c === "\r") { /* skip */ }
-      else val += c;
+function downloadXLSX(filename: string, rows: (string | number | null | undefined)[][]) {
+  const aoa = rows.map((r) => r.map((c) => (c == null ? "" : c)));
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const header = (rows[0] ?? []).map((h) => String(h ?? "").toLowerCase());
+  // Force ID-like columns to TEXT so leading zeros / long digits aren't mangled
+  const textCols = ["nisn", "nis", "wali_kelas_nip"]
+    .map((k) => header.indexOf(k))
+    .filter((i) => i >= 0);
+  const range = XLSX.utils.decode_range(ws["!ref"] ?? "A1");
+  for (let R = 1; R <= range.e.r; R++) {
+    for (const C of textCols) {
+      const addr = XLSX.utils.encode_cell({ r: R, c: C });
+      const cell = ws[addr];
+      if (cell && cell.v != null && cell.v !== "") {
+        cell.t = "s";
+        cell.v = String(cell.v);
+        cell.z = "@";
+      }
     }
   }
-  if (val.length || cur.length) { cur.push(val); rows.push(cur); }
-  return rows.filter((r) => r.some((x) => x.trim().length));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+  XLSX.writeFile(wb, filename);
+}
+
+async function parseXLSX(file: File): Promise<string[][]> {
+  const buf = await file.arrayBuffer();
+  const wb = XLSX.read(buf, { type: "array", cellText: true, raw: false });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const aoa = XLSX.utils.sheet_to_json<any[]>(ws, { header: 1, raw: false, defval: "" });
+  return aoa
+    .map((r) => r.map((c) => String(c ?? "").trim()))
+    .filter((r) => r.some((x) => x.length));
 }
 
 export function RombelPage({ khusus = false }: { khusus?: boolean }) {
@@ -127,45 +126,45 @@ export function RombelPage({ khusus = false }: { khusus?: boolean }) {
   async function handleExportRombel() {
     const rows: any[][] = [["name", "tingkat", "konsentrasi_keahlian", "wali_kelas_name", "wali_kelas_nip", "is_khusus"]];
     data.forEach((r) => rows.push([r.name, r.tingkat, r.konsentrasi_keahlian, r.wali_kelas_name, r.wali_kelas_nip, r.is_khusus ? "true" : "false"]));
-    downloadCSV("rombel.csv", rows);
+    downloadXLSX("rombel.xlsx", rows);
   }
 
   async function handleExportMurid() {
     const all = (await allStudentsFn({})) as any[];
     const rows: any[][] = [["name", "nis", "nisn", "gender", "rombel_name"]];
     all.forEach((s) => rows.push([s.name, s.nis, s.nisn, s.gender, s.rombel_nama]));
-    downloadCSV("daftar-murid.csv", rows);
+    downloadXLSX("daftar-murid.xlsx", rows);
   }
 
   function handleTemplateNisn() {
-    downloadCSV("template-nisn.csv", [["nisn"], ["1234567890"], ["0987654321"]]);
+    downloadXLSX("template-nisn.xlsx", [["nisn"], ["1234567890"], ["0987654321"]]);
   }
 
   async function handleFile(kind: "nisn" | "murid" | "rombel", f: File) {
-    const text = await f.text();
-    const parsed = parseCSV(text);
+    const parsed = await parseXLSX(f);
     if (!parsed.length) { toast.error("File kosong"); return; }
     const [header, ...body] = parsed;
-    const idx = (k: string) => header.findIndex((h) => h.trim().toLowerCase() === k);
+    const idx = (k: string) => header.findIndex((h: string) => h.trim().toLowerCase() === k);
+
 
     try {
       if (kind === "nisn") {
         if (!importNisnFor) { toast.error("Pilih rombel tujuan dulu"); return; }
         const ci = idx("nisn");
         if (ci < 0) { toast.error("Kolom 'nisn' tidak ditemukan"); return; }
-        const nisns = body.map((r) => r[ci]?.trim()).filter(Boolean) as string[];
+        const nisns = body.map((r: string[]) => r[ci]?.trim()).filter(Boolean) as string[];
         const res = (await importNisnFn({ data: { rombel_id: importNisnFor, nisns } })) as any;
         toast.success(`${res.count} murid dipindahkan`);
       } else if (kind === "murid") {
         const map = { name: idx("name"), nis: idx("nis"), nisn: idx("nisn"), gender: idx("gender"), rombel_name: idx("rombel_name") };
         if (map.name < 0) { toast.error("Kolom 'name' wajib ada"); return; }
-        const rows = body.map((r) => ({
+        const rows = body.map((r: string[]) => ({
           name: r[map.name]?.trim() ?? "",
           nis: map.nis >= 0 ? r[map.nis]?.trim() || null : null,
           nisn: map.nisn >= 0 ? r[map.nisn]?.trim() || null : null,
           gender: map.gender >= 0 ? r[map.gender]?.trim() || null : null,
           rombel_name: map.rombel_name >= 0 ? r[map.rombel_name]?.trim() || null : null,
-        })).filter((x) => x.name);
+        })).filter((x: { name: string }) => x.name);
         const res = (await bulkStudentsFn({ data: { rows } })) as any;
         toast.success(`${res.count} murid diimpor`);
       } else if (kind === "rombel") {
@@ -174,14 +173,14 @@ export function RombelPage({ khusus = false }: { khusus?: boolean }) {
           wali_kelas_name: idx("wali_kelas_name"), wali_kelas_nip: idx("wali_kelas_nip"), is_khusus: idx("is_khusus"),
         };
         if (map.name < 0) { toast.error("Kolom 'name' wajib ada"); return; }
-        const rows = body.map((r) => ({
+        const rows = body.map((r: string[]) => ({
           name: r[map.name]?.trim() ?? "",
           tingkat: map.tingkat >= 0 ? r[map.tingkat]?.trim() || null : null,
           konsentrasi_keahlian: map.konsentrasi_keahlian >= 0 ? r[map.konsentrasi_keahlian]?.trim() || null : null,
           wali_kelas_name: map.wali_kelas_name >= 0 ? r[map.wali_kelas_name]?.trim() || null : null,
           wali_kelas_nip: map.wali_kelas_nip >= 0 ? r[map.wali_kelas_nip]?.trim() || null : null,
           is_khusus: map.is_khusus >= 0 ? /^(true|1|ya)$/i.test(r[map.is_khusus]?.trim() ?? "") : false,
-        })).filter((x) => x.name);
+        })).filter((x: { name: string }) => x.name);
         const res = (await bulkRombelFn({ data: { rows } })) as any;
         toast.success(`${res.count} rombel diimpor`);
         qc.invalidateQueries({ queryKey: ["rombel"] });
@@ -193,9 +192,9 @@ export function RombelPage({ khusus = false }: { khusus?: boolean }) {
 
   return (
     <>
-      <input ref={fileInputs.nisn} type="file" accept=".csv" hidden onChange={(e) => e.target.files?.[0] && handleFile("nisn", e.target.files[0]).then(() => (e.target.value = ""))} />
-      <input ref={fileInputs.murid} type="file" accept=".csv" hidden onChange={(e) => e.target.files?.[0] && handleFile("murid", e.target.files[0]).then(() => (e.target.value = ""))} />
-      <input ref={fileInputs.rombel} type="file" accept=".csv" hidden onChange={(e) => e.target.files?.[0] && handleFile("rombel", e.target.files[0]).then(() => (e.target.value = ""))} />
+      <input ref={fileInputs.nisn} type="file" accept=".xlsx,.xls" hidden onChange={(e) => e.target.files?.[0] && handleFile("nisn", e.target.files[0]).then(() => (e.target.value = ""))} />
+      <input ref={fileInputs.murid} type="file" accept=".xlsx,.xls" hidden onChange={(e) => e.target.files?.[0] && handleFile("murid", e.target.files[0]).then(() => (e.target.value = ""))} />
+      <input ref={fileInputs.rombel} type="file" accept=".xlsx,.xls" hidden onChange={(e) => e.target.files?.[0] && handleFile("rombel", e.target.files[0]).then(() => (e.target.value = ""))} />
 
       <CrudTable<Row>
         title={khusus ? "Rombel Khusus" : "Manajemen Rombel"}
