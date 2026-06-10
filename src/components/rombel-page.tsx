@@ -152,19 +152,19 @@ export function RombelPage({ khusus = false }: { khusus?: boolean }) {
         if (!importNisnFor) { toast.error("Pilih rombel tujuan dulu"); return; }
         const ci = idx("nisn");
         if (ci < 0) { toast.error("Kolom 'nisn' tidak ditemukan"); return; }
-        const nisns = body.map((r) => r[ci]?.trim()).filter(Boolean) as string[];
+        const nisns = body.map((r: string[]) => r[ci]?.trim()).filter(Boolean) as string[];
         const res = (await importNisnFn({ data: { rombel_id: importNisnFor, nisns } })) as any;
         toast.success(`${res.count} murid dipindahkan`);
       } else if (kind === "murid") {
         const map = { name: idx("name"), nis: idx("nis"), nisn: idx("nisn"), gender: idx("gender"), rombel_name: idx("rombel_name") };
         if (map.name < 0) { toast.error("Kolom 'name' wajib ada"); return; }
-        const rows = body.map((r) => ({
+        const rows = body.map((r: string[]) => ({
           name: r[map.name]?.trim() ?? "",
           nis: map.nis >= 0 ? r[map.nis]?.trim() || null : null,
           nisn: map.nisn >= 0 ? r[map.nisn]?.trim() || null : null,
           gender: map.gender >= 0 ? r[map.gender]?.trim() || null : null,
           rombel_name: map.rombel_name >= 0 ? r[map.rombel_name]?.trim() || null : null,
-        })).filter((x) => x.name);
+        })).filter((x: { name: string }) => x.name);
         const res = (await bulkStudentsFn({ data: { rows } })) as any;
         toast.success(`${res.count} murid diimpor`);
       } else if (kind === "rombel") {
@@ -173,14 +173,14 @@ export function RombelPage({ khusus = false }: { khusus?: boolean }) {
           wali_kelas_name: idx("wali_kelas_name"), wali_kelas_nip: idx("wali_kelas_nip"), is_khusus: idx("is_khusus"),
         };
         if (map.name < 0) { toast.error("Kolom 'name' wajib ada"); return; }
-        const rows = body.map((r) => ({
+        const rows = body.map((r: string[]) => ({
           name: r[map.name]?.trim() ?? "",
           tingkat: map.tingkat >= 0 ? r[map.tingkat]?.trim() || null : null,
           konsentrasi_keahlian: map.konsentrasi_keahlian >= 0 ? r[map.konsentrasi_keahlian]?.trim() || null : null,
           wali_kelas_name: map.wali_kelas_name >= 0 ? r[map.wali_kelas_name]?.trim() || null : null,
           wali_kelas_nip: map.wali_kelas_nip >= 0 ? r[map.wali_kelas_nip]?.trim() || null : null,
           is_khusus: map.is_khusus >= 0 ? /^(true|1|ya)$/i.test(r[map.is_khusus]?.trim() ?? "") : false,
-        })).filter((x) => x.name);
+        })).filter((x: { name: string }) => x.name);
         const res = (await bulkRombelFn({ data: { rows } })) as any;
         toast.success(`${res.count} rombel diimpor`);
         qc.invalidateQueries({ queryKey: ["rombel"] });
