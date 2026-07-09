@@ -136,6 +136,15 @@ function PengaturanPembelajaranPage() {
     onError: (e: any) => toast.error(e.message),
   });
 
+  const emptyTrashM = useMutation({
+    mutationFn: () => emptyTrashFn(),
+    onSuccess: (r: any) => {
+      toast.success(`${r.affected} data dihapus permanen dari tempat sampah`);
+      invalidate();
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
   const importM = useMutation({
     mutationFn: (rows: { rombel: string; mapel: string; guru: string }[]) =>
       importFn({ data: { rows } }),
