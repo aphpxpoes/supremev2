@@ -96,13 +96,11 @@ export const listRombelMapel = createServerFn({ method: "GET" })
     ]).optional(),
   }).optional().parse(d))
   .handler(async ({ data, context }) => {
+    const s = context.supabase;
     let q = context.supabase
       .from("rombel_mata_pelajaran")
       .select(
-        `id, rombel_id, mata_pelajaran_id, guru_id, created_at, deleted_at,
-         rombel:rombel_id(id, name),
-         mapel:mata_pelajaran_id(id, nama, kelompok),
-         guru:guru_id(id, nama, nip)`,
+        "id, rombel_id, mata_pelajaran_id, guru_id, created_at, deleted_at",
         { count: "exact" },
       );
 
@@ -120,6 +118,23 @@ export const listRombelMapel = createServerFn({ method: "GET" })
     const { data: rows, error, count } = await q;
     if (error) throw new Error(error.message);
 
+    const rIds = [...new Set((rows ?? []).map((r: any) => r.rombel_id).filter(Boolean))];
+    const mIds = [...new Set((rows ?? []).map((r: any) => r.mata_pelajaran_id).filter(Boolean))];
+    const gIds = [...new Set((rows ?? []).map((r: any) => r.guru_id).filter(Boolean))];
+
+    const [rombelRes, mapelRes, guruRes] = await Promise.all([
+      rIds.length ? s.from("rombel").select("id, name").in("id", rIds) : Promise.resolve({ data: [] as any[], error: null }),
+      mIds.length ? s.from("mata_pelajaran").select("id, nama, kelompok").in("id", mIds) : Promise.resolve({ data: [] as any[], error: null }),
+      gIds.length ? s.from("guru").select("id, nama, nip").in("id", gIds) : Promise.resolve({ data: [] as any[], error: null }),
+    ]);
+    if ((rombelRes as any).error) throw new Error((rombelRes as any).error.message);
+    if ((mapelRes as any).error) throw new Error((mapelRes as any).error.message);
+    if ((guruRes as any).error) throw new Error((guruRes as any).error.message);
+
+    const rombelMap = new Map((rombelRes.data ?? []).map((x: any) => [x.id, x]));
+    const mapelMap = new Map((mapelRes.data ?? []).map((x: any) => [x.id, x]));
+    const guruMap = new Map((guruRes.data ?? []).map((x: any) => [x.id, x]));
+
     let mapped = (rows ?? []).map((r: any) => ({
       id: r.id,
       rombel_id: r.rombel_id,
@@ -127,11 +142,11 @@ export const listRombelMapel = createServerFn({ method: "GET" })
       guru_id: r.guru_id,
       created_at: r.created_at,
       deleted_at: r.deleted_at,
-      rombel_name: r.rombel?.name ?? "—",
-      mapel_nama: r.mapel?.nama ?? "—",
-      mapel_kelompok: r.mapel?.kelompok ?? "—",
-      guru_nama: r.guru?.nama ?? "—",
-      guru_nip: r.guru?.nip ?? null,
+      rombel_name: (rombelMap.get(r.rombel_id) as any)?.name ?? "—",
+      mapel_nama: (mapelMap.get(r.mata_pelajaran_id) as any)?.nama ?? "—",
+      mapel_kelompok: (mapelMap.get(r.mata_pelajaran_id) as any)?.kelompok ?? "—",
+      guru_nama: (guruMap.get(r.guru_id) as any)?.nama ?? "—",
+      guru_nip: (guruMap.get(r.guru_id) as any)?.nip ?? null,
     }));
 
     // Client-side sort for joined columns (Postgres sort on joined table via order isn't as clean)
