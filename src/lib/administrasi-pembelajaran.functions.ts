@@ -55,13 +55,10 @@ export const listAdministrasi = createServerFn({ method: "GET" })
   }).optional().parse(d))
   .handler(async ({ data, context }) => {
     const s = context.supabase;
-    // 1. Pull all assignments with joined refs (bounded — usually 100s to low 1000s).
+    // 1. Pull all assignments (no FK embed — fetch refs manually).
     let baseQ = s
       .from("rombel_mata_pelajaran")
-      .select(`id, rombel_id, mata_pelajaran_id, guru_id,
-               rombel:rombel_id(id, name),
-               mapel:mata_pelajaran_id(id, nama),
-               guru:guru_id(id, nama, nip)`)
+      .select("id, rombel_id, mata_pelajaran_id, guru_id")
       .is("deleted_at", null);
     if (data?.rombel_id && data.rombel_id !== "all") baseQ = baseQ.eq("rombel_id", data.rombel_id);
     if (data?.mapel_id && data.mapel_id !== "all") baseQ = baseQ.eq("mata_pelajaran_id", data.mapel_id);
@@ -70,32 +67,46 @@ export const listAdministrasi = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
 
     const ids = (assignments ?? []).map((a: any) => a.id);
-    // 2. Load berkas records for those assignments.
-    let berkasMap = new Map<string, any>();
-    if (ids.length) {
-      const { data: berkas, error: bErr } = await s
-        .from("berkas_pembelajaran")
+    const rIds = [...new Set((assignments ?? []).map((a: any) => a.rombel_id).filter(Boolean))];
+    const mIds = [...new Set((assignments ?? []).map((a: any) => a.mata_pelajaran_id).filter(Boolean))];
+    const gIds = [...new Set((assignments ?? []).map((a: any) => a.guru_id).filter(Boolean))];
+
+    const [rombelRes, mapelRes, guruRes, berkasRes] = await Promise.all([
+      rIds.length ? s.from("rombel").select("id, name").in("id", rIds) : Promise.resolve({ data: [] as any[], error: null }),
+      mIds.length ? s.from("mata_pelajaran").select("id, nama").in("id", mIds) : Promise.resolve({ data: [] as any[], error: null }),
+      gIds.length ? s.from("guru").select("id, nama, nip").in("id", gIds) : Promise.resolve({ data: [] as any[], error: null }),
+      ids.length ? s.from("berkas_pembelajaran")
         .select("id, rombel_mata_pelajaran_id, prota_link, promes_link, atp_link, modul_ajar_link, status, catatan_perbaikan, diperiksa_oleh_nama, diperiksa_at")
-        .in("rombel_mata_pelajaran_id", ids);
-      if (bErr) throw new Error(bErr.message);
-      // Keep the newest per rombel_mata_pelajaran_id.
-      for (const b of berkas ?? []) {
-        const k = (b as any).rombel_mata_pelajaran_id;
-        if (!berkasMap.has(k)) berkasMap.set(k, b);
-      }
+        .in("rombel_mata_pelajaran_id", ids) : Promise.resolve({ data: [] as any[], error: null }),
+    ]);
+    if ((rombelRes as any).error) throw new Error((rombelRes as any).error.message);
+    if ((mapelRes as any).error) throw new Error((mapelRes as any).error.message);
+    if ((guruRes as any).error) throw new Error((guruRes as any).error.message);
+    if ((berkasRes as any).error) throw new Error((berkasRes as any).error.message);
+
+    const rombelMap = new Map((rombelRes.data ?? []).map((x: any) => [x.id, x]));
+    const mapelMap = new Map((mapelRes.data ?? []).map((x: any) => [x.id, x]));
+    const guruMap = new Map((guruRes.data ?? []).map((x: any) => [x.id, x]));
+    const berkasMap = new Map<string, any>();
+    for (const b of berkasRes.data ?? []) {
+      const k = (b as any).rombel_mata_pelajaran_id;
+      if (!berkasMap.has(k)) berkasMap.set(k, b);
     }
 
     let merged = (assignments ?? []).map((a: any) => {
       const b = berkasMap.get(a.id) ?? null;
+      const r = rombelMap.get(a.rombel_id) as any;
+      const m = mapelMap.get(a.mata_pelajaran_id) as any;
+      const g = guruMap.get(a.guru_id) as any;
       const filled = fillCount(b);
       const ket = computeKet(b);
       return {
         id: a.id,
         berkas_id: b?.id ?? null,
-        rombel_name: a.rombel?.name ?? "—",
-        mapel_nama: a.mapel?.nama ?? "—",
-        guru_nama: a.guru?.nama ?? "—",
-        guru_nip: a.guru?.nip ?? null,
+        rombel_name: r?.name ?? "—",
+        mapel_nama: m?.nama ?? "—",
+        guru_nama: g?.nama ?? "—",
+        guru_nip: g?.nip ?? null,
         prota_link: b?.prota_link ?? null,
         promes_link: b?.promes_link ?? null,
         atp_link: b?.atp_link ?? null,
