@@ -292,6 +292,7 @@ export type Database = {
       }
       berkas_pembelajaran: {
         Row: {
+          analisis_cp_atp_link: string | null
           atp_link: string | null
           catatan_oleh: string | null
           catatan_oleh_nama: string | null
@@ -308,11 +309,13 @@ export type Database = {
           prota_link: string | null
           prota_promes_link: string | null
           rombel_mata_pelajaran_id: string | null
+          rpa_link: string | null
           semester_id: string | null
           status: string | null
           updated_at: string | null
         }
         Insert: {
+          analisis_cp_atp_link?: string | null
           atp_link?: string | null
           catatan_oleh?: string | null
           catatan_oleh_nama?: string | null
@@ -329,11 +332,13 @@ export type Database = {
           prota_link?: string | null
           prota_promes_link?: string | null
           rombel_mata_pelajaran_id?: string | null
+          rpa_link?: string | null
           semester_id?: string | null
           status?: string | null
           updated_at?: string | null
         }
         Update: {
+          analisis_cp_atp_link?: string | null
           atp_link?: string | null
           catatan_oleh?: string | null
           catatan_oleh_nama?: string | null
@@ -350,6 +355,7 @@ export type Database = {
           prota_link?: string | null
           prota_promes_link?: string | null
           rombel_mata_pelajaran_id?: string | null
+          rpa_link?: string | null
           semester_id?: string | null
           status?: string | null
           updated_at?: string | null

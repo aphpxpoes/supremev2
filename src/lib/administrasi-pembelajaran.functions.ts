@@ -6,6 +6,14 @@ const SETTING_DEADLINE = "berkas_pembelajaran_deadline";
 
 type Ket = "belum" | "menunggu" | "valid" | "perbaikan";
 
+const DOC_FIELDS = [
+  "analisis_cp_atp_link",
+  "prota_link",
+  "promes_link",
+  "rpa_link",
+  "modul_ajar_link",
+] as const;
+
 function computeKet(row: any): Ket {
   if (!row) return "belum";
   if (row.status === "disetujui") return "valid";
@@ -14,8 +22,7 @@ function computeKet(row: any): Ket {
 }
 function fillCount(row: any): number {
   if (!row) return 0;
-  const links = [row.prota_link, row.promes_link, row.atp_link, row.modul_ajar_link];
-  return links.filter((v: any) => typeof v === "string" && v.trim().length > 0).length;
+  return DOC_FIELDS.filter((k) => typeof row[k] === "string" && row[k].trim().length > 0).length;
 }
 
 export const getAdministrasiRefs = createServerFn({ method: "GET" })
@@ -55,7 +62,6 @@ export const listAdministrasi = createServerFn({ method: "GET" })
   }).optional().parse(d))
   .handler(async ({ data, context }) => {
     const s = context.supabase;
-    // 1. Pull all assignments (no FK embed — fetch refs manually).
     let baseQ = s
       .from("rombel_mata_pelajaran")
       .select("id, rombel_id, mata_pelajaran_id, guru_id")
@@ -76,7 +82,7 @@ export const listAdministrasi = createServerFn({ method: "GET" })
       mIds.length ? s.from("mata_pelajaran").select("id, nama").in("id", mIds) : Promise.resolve({ data: [] as any[], error: null }),
       gIds.length ? s.from("guru").select("id, nama, nip").in("id", gIds) : Promise.resolve({ data: [] as any[], error: null }),
       ids.length ? s.from("berkas_pembelajaran")
-        .select("id, rombel_mata_pelajaran_id, prota_link, promes_link, atp_link, modul_ajar_link, status, catatan_perbaikan, diperiksa_oleh_nama, diperiksa_at")
+        .select("id, rombel_mata_pelajaran_id, analisis_cp_atp_link, prota_link, promes_link, rpa_link, modul_ajar_link, status, catatan_perbaikan, diperiksa_oleh_nama, diperiksa_at")
         .not("rombel_mata_pelajaran_id", "is", null)
         .limit(10000) : Promise.resolve({ data: [] as any[], error: null }),
     ]);
@@ -108,11 +114,12 @@ export const listAdministrasi = createServerFn({ method: "GET" })
         mapel_nama: m?.nama ?? "—",
         guru_nama: g?.nama ?? "—",
         guru_nip: g?.nip ?? null,
+        analisis_cp_atp_link: b?.analisis_cp_atp_link ?? null,
         prota_link: b?.prota_link ?? null,
         promes_link: b?.promes_link ?? null,
-        atp_link: b?.atp_link ?? null,
+        rpa_link: b?.rpa_link ?? null,
         modul_ajar_link: b?.modul_ajar_link ?? null,
-        kelengkapan: Math.round((filled / 4) * 100),
+        kelengkapan: Math.round((filled / DOC_FIELDS.length) * 100),
         keterangan: ket as Ket,
         catatan_perbaikan: b?.catatan_perbaikan ?? null,
         diperiksa_oleh_nama: b?.diperiksa_oleh_nama ?? null,
@@ -120,7 +127,6 @@ export const listAdministrasi = createServerFn({ method: "GET" })
       };
     });
 
-    // Compute stats across the full filtered set (before pagination).
     const stats = {
       total: merged.length,
       sudah_input: merged.filter((r) => r.berkas_id).length,
@@ -136,7 +142,6 @@ export const listAdministrasi = createServerFn({ method: "GET" })
       merged = merged.filter((r) => r.keterangan === data.keterangan);
     }
 
-    // Sort
     const sort = data?.sort ?? "rombel_asc";
     const dir = sort.endsWith("_desc") ? -1 : 1;
     const key = sort.replace(/_(asc|desc)$/, "");
@@ -167,14 +172,14 @@ export const upsertAdministrasi = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({
     rombel_mata_pelajaran_id: z.string().uuid(),
+    analisis_cp_atp_link: linkOrEmpty,
     prota_link: linkOrEmpty,
     promes_link: linkOrEmpty,
-    atp_link: linkOrEmpty,
+    rpa_link: linkOrEmpty,
     modul_ajar_link: linkOrEmpty,
   }).parse(d))
   .handler(async ({ data, context }) => {
     const s = context.supabase;
-    // Determine guru_id from assignment
     const { data: rmp, error: rmpErr } = await s
       .from("rombel_mata_pelajaran")
       .select("guru_id")
@@ -186,9 +191,10 @@ export const upsertAdministrasi = createServerFn({ method: "POST" })
     const payload: any = {
       rombel_mata_pelajaran_id: data.rombel_mata_pelajaran_id,
       guru_id: (rmp as any).guru_id,
+      analisis_cp_atp_link: data.analisis_cp_atp_link || null,
       prota_link: data.prota_link || null,
       promes_link: data.promes_link || null,
-      atp_link: data.atp_link || null,
+      rpa_link: data.rpa_link || null,
       modul_ajar_link: data.modul_ajar_link || null,
       status: "menunggu",
       updated_at: new Date().toISOString(),
@@ -209,4 +215,16 @@ export const upsertAdministrasi = createServerFn({ method: "POST" })
       if (error) throw new Error(error.message);
     }
     return { ok: true };
+  });
+
+/** Create a short-lived signed URL for a storage object path. */
+export const getBerkasSignedUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ path: z.string().min(1) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: signed, error } = await context.supabase
+      .storage.from("berkas-pembelajaran")
+      .createSignedUrl(data.path, 60 * 10);
+    if (error) throw new Error(error.message);
+    return { url: signed?.signedUrl ?? "" };
   });
