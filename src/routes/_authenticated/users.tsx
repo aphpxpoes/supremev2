@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -77,8 +77,10 @@ function UsersPage() {
   const [sort, setSort] = useState<"name_asc" | "name_desc" | "created_desc" | "created_asc">("name_asc");
   const [pageSize, setPageSize] = useState(25);
   const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   // Dialogs
+
   const [open, setOpen] = useState(false);
   const [edit, setEdit] = useState<any>(null);
   const [resetFor, setResetFor] = useState<any>(null);
@@ -141,9 +143,40 @@ function UsersPage() {
     onError: (e: any) => toast.error(e.message),
   });
 
+  const visibleIds = (page1?.rows ?? []).map((u: any) => u.id);
+  const allVisibleSelected = visibleIds.length > 0 && visibleIds.every((id: string) => selected.has(id));
+  const someVisibleSelected = visibleIds.some((id: string) => selected.has(id)) && !allVisibleSelected;
+  const selectedCount = selected.size;
+
+  useEffect(() => {
+    setSelected(new Set());
+  }, [search, role, status, sort, pageSize]);
+
+  const toggleSelectAll = () => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (allVisibleSelected) {
+        visibleIds.forEach((id: string) => next.delete(id));
+      } else {
+        visibleIds.forEach((id: string) => next.add(id));
+      }
+      return next;
+    });
+  };
+
+  const toggleSelectRow = (id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
   const resetFilters = () => {
     setSearch(""); setRole("all"); setStatus("all"); setSort("name_asc"); setPageSize(25); setPage(1);
   };
+
 
   const onlineCount = page1?.onlineCount ?? 0;
   const totalAll = page1?.totalAll ?? 0;
@@ -286,12 +319,83 @@ function UsersPage() {
             <Button variant="outline" size="sm" onClick={resetFilters}><RefreshCw className="h-3.5 w-3.5 mr-1" />Reset</Button>
           </div>
 
+          {/* Bulk actions */}
+          {selectedCount > 0 && (
+            <div className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 p-3 flex-wrap">
+              <div className="text-sm">
+                <span className="font-semibold">{selectedCount}</span> user dipilih
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    const results = await Promise.allSettled(
+                      Array.from(selected).map((id) => toggle.mutateAsync({ id, is_active: true }))
+                    );
+                    const ok = results.filter((r) => r.status === "fulfilled").length;
+                    toast.success(`${ok} user diaktifkan`);
+                    setSelected(new Set());
+                    invalidate();
+                  }}
+                  disabled={toggle.isPending}
+                >
+                  <Power className="h-3.5 w-3.5 mr-1" />Aktifkan
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    const results = await Promise.allSettled(
+                      Array.from(selected).map((id) => toggle.mutateAsync({ id, is_active: false }))
+                    );
+                    const ok = results.filter((r) => r.status === "fulfilled").length;
+                    toast.success(`${ok} user dinonaktifkan`);
+                    setSelected(new Set());
+                    invalidate();
+                  }}
+                  disabled={toggle.isPending}
+                >
+                  <Power className="h-3.5 w-3.5 mr-1" />Nonaktifkan
+                </Button>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={async () => {
+                    if (!confirm(`Hapus ${selectedCount} user yang dipilih?`)) return;
+                    const results = await Promise.allSettled(
+                      Array.from(selected).map((id) => del.mutateAsync(id))
+                    );
+                    const ok = results.filter((r) => r.status === "fulfilled").length;
+                    const failed = results.length - ok;
+                    toast.success(`${ok} user terhapus${failed > 0 ? `, ${failed} gagal` : ""}`);
+                    setSelected(new Set());
+                    invalidate();
+                  }}
+                  disabled={del.isPending}
+                >
+                  <Trash2 className="h-3.5 w-3.5 mr-1" />Hapus
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+                  Batal
+                </Button>
+              </div>
+            </div>
+          )}
+
+
           {/* Table */}
           <div className="rounded-md border overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/40">
-                  <TableHead className="w-10"></TableHead>
+                  <TableHead className="w-10">
+                    <Checkbox
+                      checked={allVisibleSelected ? true : someVisibleSelected ? "indeterminate" : false}
+                      onCheckedChange={toggleSelectAll}
+                      aria-label="Pilih semua user di halaman ini"
+                    />
+                  </TableHead>
                   <TableHead className="w-12">No</TableHead>
                   <TableHead>Nama</TableHead>
                   <TableHead>Email</TableHead>
@@ -308,7 +412,13 @@ function UsersPage() {
                 )}
                 {(page1?.rows ?? []).map((u: any, idx: number) => (
                   <TableRow key={u.id}>
-                    <TableCell><Checkbox /></TableCell>
+                    <TableCell>
+                      <Checkbox
+                        checked={selected.has(u.id)}
+                        onCheckedChange={() => toggleSelectRow(u.id)}
+                        aria-label={`Pilih ${u.full_name ?? u.email}`}
+                      />
+                    </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{(page - 1) * pageSize + idx + 1}</TableCell>
                     <TableCell className="font-medium">{u.full_name ?? "—"}</TableCell>
                     <TableCell className="text-sm text-blue-700">{u.email ?? "—"}</TableCell>
