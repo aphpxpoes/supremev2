@@ -615,12 +615,25 @@ function TrashDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <RotateCcw className="h-4 w-4" /> Tempat Sampah
-          </DialogTitle>
-          <p className="text-sm text-muted-foreground">
-            Data yang dihapus dapat dipulihkan atau dihapus permanen.
-          </p>
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <DialogTitle className="flex items-center gap-2">
+                <RotateCcw className="h-4 w-4" /> Tempat Sampah
+              </DialogTitle>
+              <p className="text-sm text-muted-foreground">
+                Data yang dihapus dapat dipulihkan atau dihapus permanen.
+              </p>
+            </div>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleEmptyTrash}
+              disabled={emptyTrashM.isPending || (data?.total ?? 0) === 0}
+            >
+              <Eraser className="h-4 w-4 mr-2" />
+              {emptyTrashM.isPending ? "Mengosongkan…" : "Kosongkan Tempat Sampah"}
+            </Button>
+          </div>
         </DialogHeader>
         <div className="max-h-[60vh] overflow-y-auto rounded-md border">
           <Table>
