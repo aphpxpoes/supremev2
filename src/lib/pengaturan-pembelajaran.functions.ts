@@ -216,3 +216,57 @@ export const softDeleteAllRombelMapel = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true, affected: count ?? 0 };
   });
+
+// ============ Bulk Import ============
+
+export const bulkImportRombelMapel = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({
+    rows: z.array(z.object({
+      rombel: z.string().min(1),
+      mapel: z.string().min(1),
+      guru: z.string().min(1),
+    })).min(1).max(2000),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const [{ data: rombelList }, { data: mapelList }, { data: guruList }] = await Promise.all([
+      context.supabase.from("rombel").select("id, name"),
+      context.supabase.from("mata_pelajaran").select("id, nama, kode"),
+      context.supabase.from("guru").select("id, nama, nip"),
+    ]);
+    const norm = (s: string) => (s ?? "").trim().toLowerCase();
+    const rombelMap = new Map((rombelList ?? []).map((r: any) => [norm(r.name), r.id]));
+    const mapelMap = new Map<string, string>();
+    for (const m of mapelList ?? []) {
+      mapelMap.set(norm((m as any).nama), (m as any).id);
+      if ((m as any).kode) mapelMap.set(norm((m as any).kode), (m as any).id);
+    }
+    const guruMap = new Map<string, string>();
+    for (const g of guruList ?? []) {
+      guruMap.set(norm((g as any).nama), (g as any).id);
+      if ((g as any).nip) guruMap.set(norm((g as any).nip), (g as any).id);
+    }
+
+    const errors: { row: number; message: string }[] = [];
+    const toInsert: any[] = [];
+    data.rows.forEach((r, i) => {
+      const line = i + 2;
+      const rid = rombelMap.get(norm(r.rombel));
+      const mid = mapelMap.get(norm(r.mapel));
+      const gid = guruMap.get(norm(r.guru));
+      if (!rid) return errors.push({ row: line, message: `Rombel "${r.rombel}" tidak ditemukan` });
+      if (!mid) return errors.push({ row: line, message: `Mata pelajaran "${r.mapel}" tidak ditemukan` });
+      if (!gid) return errors.push({ row: line, message: `Guru "${r.guru}" tidak ditemukan` });
+      toInsert.push({ rombel_id: rid, mata_pelajaran_id: mid, guru_id: gid, created_by: context.userId });
+    });
+
+    let inserted = 0;
+    if (toInsert.length) {
+      const { error, count } = await context.supabase
+        .from("rombel_mata_pelajaran")
+        .insert(toInsert, { count: "exact" });
+      if (error) throw new Error(error.message);
+      inserted = count ?? toInsert.length;
+    }
+    return { inserted, failed: errors.length, errors: errors.slice(0, 50) };
+  });
