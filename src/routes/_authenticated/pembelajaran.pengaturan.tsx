@@ -19,8 +19,10 @@ import {
   getPembelajaranSettings, saveDeadline, setKbmQrValidation,
   listPembelajaranRefs, listRombelMapel, createRombelMapel,
   softDeleteRombelMapel, restoreRombelMapel, purgeRombelMapel,
-  softDeleteAllRombelMapel,
+  softDeleteAllRombelMapel, bulkImportRombelMapel,
 } from "@/lib/pengaturan-pembelajaran.functions";
+import * as XLSX from "xlsx";
+import { useRef } from "react";
 
 export const Route = createFileRoute("/_authenticated/pembelajaran/pengaturan")({
   head: () => ({ meta: [{ title: "Pengaturan Pembelajaran — SUPREME XPOES" }] }),
