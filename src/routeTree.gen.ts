@@ -42,6 +42,12 @@ import { Route as AuthenticatedDenahRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedBerkasRouteImport } from './routes/_authenticated/berkas'
 import { Route as AuthenticatedAktivitasRouteImport } from './routes/_authenticated/aktivitas'
+import { Route as AuthenticatedPembelajaranRekapKbmRouteImport } from './routes/_authenticated/pembelajaran.rekap-kbm'
+import { Route as AuthenticatedPembelajaranPengaturanRouteImport } from './routes/_authenticated/pembelajaran.pengaturan'
+import { Route as AuthenticatedPembelajaranNilaiRouteImport } from './routes/_authenticated/pembelajaran.nilai'
+import { Route as AuthenticatedPembelajaranKbmRouteImport } from './routes/_authenticated/pembelajaran.kbm'
+import { Route as AuthenticatedPembelajaranDashboardNilaiRouteImport } from './routes/_authenticated/pembelajaran.dashboard-nilai'
+import { Route as AuthenticatedPembelajaranAdministrasiRouteImport } from './routes/_authenticated/pembelajaran.administrasi'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -213,6 +219,42 @@ const AuthenticatedAktivitasRoute = AuthenticatedAktivitasRouteImport.update({
   path: '/aktivitas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPembelajaranRekapKbmRoute =
+  AuthenticatedPembelajaranRekapKbmRouteImport.update({
+    id: '/pembelajaran/rekap-kbm',
+    path: '/pembelajaran/rekap-kbm',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPembelajaranPengaturanRoute =
+  AuthenticatedPembelajaranPengaturanRouteImport.update({
+    id: '/pembelajaran/pengaturan',
+    path: '/pembelajaran/pengaturan',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPembelajaranNilaiRoute =
+  AuthenticatedPembelajaranNilaiRouteImport.update({
+    id: '/pembelajaran/nilai',
+    path: '/pembelajaran/nilai',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPembelajaranKbmRoute =
+  AuthenticatedPembelajaranKbmRouteImport.update({
+    id: '/pembelajaran/kbm',
+    path: '/pembelajaran/kbm',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPembelajaranDashboardNilaiRoute =
+  AuthenticatedPembelajaranDashboardNilaiRouteImport.update({
+    id: '/pembelajaran/dashboard-nilai',
+    path: '/pembelajaran/dashboard-nilai',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPembelajaranAdministrasiRoute =
+  AuthenticatedPembelajaranAdministrasiRouteImport.update({
+    id: '/pembelajaran/administrasi',
+    path: '/pembelajaran/administrasi',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -247,6 +289,12 @@ export interface FileRoutesByFullPath {
   '/tpg': typeof AuthenticatedTpgRoute
   '/users': typeof AuthenticatedUsersRoute
   '/verval': typeof AuthenticatedVervalRoute
+  '/pembelajaran/administrasi': typeof AuthenticatedPembelajaranAdministrasiRoute
+  '/pembelajaran/dashboard-nilai': typeof AuthenticatedPembelajaranDashboardNilaiRoute
+  '/pembelajaran/kbm': typeof AuthenticatedPembelajaranKbmRoute
+  '/pembelajaran/nilai': typeof AuthenticatedPembelajaranNilaiRoute
+  '/pembelajaran/pengaturan': typeof AuthenticatedPembelajaranPengaturanRoute
+  '/pembelajaran/rekap-kbm': typeof AuthenticatedPembelajaranRekapKbmRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -281,6 +329,12 @@ export interface FileRoutesByTo {
   '/tpg': typeof AuthenticatedTpgRoute
   '/users': typeof AuthenticatedUsersRoute
   '/verval': typeof AuthenticatedVervalRoute
+  '/pembelajaran/administrasi': typeof AuthenticatedPembelajaranAdministrasiRoute
+  '/pembelajaran/dashboard-nilai': typeof AuthenticatedPembelajaranDashboardNilaiRoute
+  '/pembelajaran/kbm': typeof AuthenticatedPembelajaranKbmRoute
+  '/pembelajaran/nilai': typeof AuthenticatedPembelajaranNilaiRoute
+  '/pembelajaran/pengaturan': typeof AuthenticatedPembelajaranPengaturanRoute
+  '/pembelajaran/rekap-kbm': typeof AuthenticatedPembelajaranRekapKbmRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -317,6 +371,12 @@ export interface FileRoutesById {
   '/_authenticated/tpg': typeof AuthenticatedTpgRoute
   '/_authenticated/users': typeof AuthenticatedUsersRoute
   '/_authenticated/verval': typeof AuthenticatedVervalRoute
+  '/_authenticated/pembelajaran/administrasi': typeof AuthenticatedPembelajaranAdministrasiRoute
+  '/_authenticated/pembelajaran/dashboard-nilai': typeof AuthenticatedPembelajaranDashboardNilaiRoute
+  '/_authenticated/pembelajaran/kbm': typeof AuthenticatedPembelajaranKbmRoute
+  '/_authenticated/pembelajaran/nilai': typeof AuthenticatedPembelajaranNilaiRoute
+  '/_authenticated/pembelajaran/pengaturan': typeof AuthenticatedPembelajaranPengaturanRoute
+  '/_authenticated/pembelajaran/rekap-kbm': typeof AuthenticatedPembelajaranRekapKbmRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -353,6 +413,12 @@ export interface FileRouteTypes {
     | '/tpg'
     | '/users'
     | '/verval'
+    | '/pembelajaran/administrasi'
+    | '/pembelajaran/dashboard-nilai'
+    | '/pembelajaran/kbm'
+    | '/pembelajaran/nilai'
+    | '/pembelajaran/pengaturan'
+    | '/pembelajaran/rekap-kbm'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -387,6 +453,12 @@ export interface FileRouteTypes {
     | '/tpg'
     | '/users'
     | '/verval'
+    | '/pembelajaran/administrasi'
+    | '/pembelajaran/dashboard-nilai'
+    | '/pembelajaran/kbm'
+    | '/pembelajaran/nilai'
+    | '/pembelajaran/pengaturan'
+    | '/pembelajaran/rekap-kbm'
   id:
     | '__root__'
     | '/'
@@ -422,6 +494,12 @@ export interface FileRouteTypes {
     | '/_authenticated/tpg'
     | '/_authenticated/users'
     | '/_authenticated/verval'
+    | '/_authenticated/pembelajaran/administrasi'
+    | '/_authenticated/pembelajaran/dashboard-nilai'
+    | '/_authenticated/pembelajaran/kbm'
+    | '/_authenticated/pembelajaran/nilai'
+    | '/_authenticated/pembelajaran/pengaturan'
+    | '/_authenticated/pembelajaran/rekap-kbm'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -663,6 +741,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAktivitasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/pembelajaran/rekap-kbm': {
+      id: '/_authenticated/pembelajaran/rekap-kbm'
+      path: '/pembelajaran/rekap-kbm'
+      fullPath: '/pembelajaran/rekap-kbm'
+      preLoaderRoute: typeof AuthenticatedPembelajaranRekapKbmRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pembelajaran/pengaturan': {
+      id: '/_authenticated/pembelajaran/pengaturan'
+      path: '/pembelajaran/pengaturan'
+      fullPath: '/pembelajaran/pengaturan'
+      preLoaderRoute: typeof AuthenticatedPembelajaranPengaturanRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pembelajaran/nilai': {
+      id: '/_authenticated/pembelajaran/nilai'
+      path: '/pembelajaran/nilai'
+      fullPath: '/pembelajaran/nilai'
+      preLoaderRoute: typeof AuthenticatedPembelajaranNilaiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pembelajaran/kbm': {
+      id: '/_authenticated/pembelajaran/kbm'
+      path: '/pembelajaran/kbm'
+      fullPath: '/pembelajaran/kbm'
+      preLoaderRoute: typeof AuthenticatedPembelajaranKbmRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pembelajaran/dashboard-nilai': {
+      id: '/_authenticated/pembelajaran/dashboard-nilai'
+      path: '/pembelajaran/dashboard-nilai'
+      fullPath: '/pembelajaran/dashboard-nilai'
+      preLoaderRoute: typeof AuthenticatedPembelajaranDashboardNilaiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pembelajaran/administrasi': {
+      id: '/_authenticated/pembelajaran/administrasi'
+      path: '/pembelajaran/administrasi'
+      fullPath: '/pembelajaran/administrasi'
+      preLoaderRoute: typeof AuthenticatedPembelajaranAdministrasiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -697,6 +817,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTpgRoute: typeof AuthenticatedTpgRoute
   AuthenticatedUsersRoute: typeof AuthenticatedUsersRoute
   AuthenticatedVervalRoute: typeof AuthenticatedVervalRoute
+  AuthenticatedPembelajaranAdministrasiRoute: typeof AuthenticatedPembelajaranAdministrasiRoute
+  AuthenticatedPembelajaranDashboardNilaiRoute: typeof AuthenticatedPembelajaranDashboardNilaiRoute
+  AuthenticatedPembelajaranKbmRoute: typeof AuthenticatedPembelajaranKbmRoute
+  AuthenticatedPembelajaranNilaiRoute: typeof AuthenticatedPembelajaranNilaiRoute
+  AuthenticatedPembelajaranPengaturanRoute: typeof AuthenticatedPembelajaranPengaturanRoute
+  AuthenticatedPembelajaranRekapKbmRoute: typeof AuthenticatedPembelajaranRekapKbmRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -730,6 +856,16 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTpgRoute: AuthenticatedTpgRoute,
   AuthenticatedUsersRoute: AuthenticatedUsersRoute,
   AuthenticatedVervalRoute: AuthenticatedVervalRoute,
+  AuthenticatedPembelajaranAdministrasiRoute:
+    AuthenticatedPembelajaranAdministrasiRoute,
+  AuthenticatedPembelajaranDashboardNilaiRoute:
+    AuthenticatedPembelajaranDashboardNilaiRoute,
+  AuthenticatedPembelajaranKbmRoute: AuthenticatedPembelajaranKbmRoute,
+  AuthenticatedPembelajaranNilaiRoute: AuthenticatedPembelajaranNilaiRoute,
+  AuthenticatedPembelajaranPengaturanRoute:
+    AuthenticatedPembelajaranPengaturanRoute,
+  AuthenticatedPembelajaranRekapKbmRoute:
+    AuthenticatedPembelajaranRekapKbmRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -743,13 +879,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

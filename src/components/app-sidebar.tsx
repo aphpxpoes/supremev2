@@ -32,6 +32,10 @@ import {
   Map as MapIcon,
   Bell,
   CalendarClock,
+  FileText,
+  Award,
+  BarChart3,
+  BookOpenCheck,
 } from "lucide-react";
 import {
   Sidebar,
@@ -83,6 +87,18 @@ const items: MenuItem[] = [
     ],
   },
   { title: "Berkas Pembelajaran", url: "/berkas", icon: FolderOpen },
+  {
+    title: "Pembelajaran",
+    icon: GraduationCap,
+    children: [
+      { title: "Administrasi Pembelajaran", url: "/pembelajaran/administrasi", icon: FileText },
+      { title: "Pengaturan Pembelajaran", url: "/pembelajaran/pengaturan", icon: Settings },
+      { title: "Pengelolaan Nilai", url: "/pembelajaran/nilai", icon: Award },
+      { title: "Dashboard Nilai", url: "/pembelajaran/dashboard-nilai", icon: BarChart3 },
+      { title: "Pelaksanaan KBM", url: "/pembelajaran/kbm", icon: BookOpenCheck },
+      { title: "Rekap Pelaksanaan KBM", url: "/pembelajaran/rekap-kbm", icon: BarChart3 },
+    ],
+  },
   { title: "Izin Guru", url: "/guru-izin", icon: UserCheck },
   { title: "Perpustakaan", url: "/perpus", icon: Library },
   { title: "Persuratan", url: "/persuratan", icon: Mail },
