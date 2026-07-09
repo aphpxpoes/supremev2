@@ -484,6 +484,7 @@ function PengaturanPembelajaranPage() {
         listFn={listFn}
         restoreFn={restoreFn}
         purgeFn={purgeFn}
+        emptyTrashM={emptyTrashM}
         onChange={invalidate}
       />
     </div>
