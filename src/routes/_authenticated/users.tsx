@@ -77,8 +77,10 @@ function UsersPage() {
   const [sort, setSort] = useState<"name_asc" | "name_desc" | "created_desc" | "created_asc">("name_asc");
   const [pageSize, setPageSize] = useState(25);
   const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   // Dialogs
+
   const [open, setOpen] = useState(false);
   const [edit, setEdit] = useState<any>(null);
   const [resetFor, setResetFor] = useState<any>(null);
