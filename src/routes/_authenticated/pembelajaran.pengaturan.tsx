@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   Settings, CalendarClock, QrCode, Plus, Trash2, Download, Upload, RotateCcw,
-  ChevronLeft, ChevronRight, ArrowUpDown, RefreshCw, ArchiveRestore,
+  ChevronLeft, ChevronRight, ArrowUpDown, RefreshCw, ArchiveRestore, Eraser,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
