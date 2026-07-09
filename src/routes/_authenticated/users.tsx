@@ -319,6 +319,71 @@ function UsersPage() {
             <Button variant="outline" size="sm" onClick={resetFilters}><RefreshCw className="h-3.5 w-3.5 mr-1" />Reset</Button>
           </div>
 
+          {/* Bulk actions */}
+          {selectedCount > 0 && (
+            <div className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 p-3 flex-wrap">
+              <div className="text-sm">
+                <span className="font-semibold">{selectedCount}</span> user dipilih
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    const results = await Promise.allSettled(
+                      Array.from(selected).map((id) => toggle.mutateAsync({ id, is_active: true }))
+                    );
+                    const ok = results.filter((r) => r.status === "fulfilled").length;
+                    toast.success(`${ok} user diaktifkan`);
+                    setSelected(new Set());
+                    invalidate();
+                  }}
+                  disabled={toggle.isPending}
+                >
+                  <Power className="h-3.5 w-3.5 mr-1" />Aktifkan
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    const results = await Promise.allSettled(
+                      Array.from(selected).map((id) => toggle.mutateAsync({ id, is_active: false }))
+                    );
+                    const ok = results.filter((r) => r.status === "fulfilled").length;
+                    toast.success(`${ok} user dinonaktifkan`);
+                    setSelected(new Set());
+                    invalidate();
+                  }}
+                  disabled={toggle.isPending}
+                >
+                  <Power className="h-3.5 w-3.5 mr-1" />Nonaktifkan
+                </Button>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={async () => {
+                    if (!confirm(`Hapus ${selectedCount} user yang dipilih?`)) return;
+                    const results = await Promise.allSettled(
+                      Array.from(selected).map((id) => del.mutateAsync(id))
+                    );
+                    const ok = results.filter((r) => r.status === "fulfilled").length;
+                    const failed = results.length - ok;
+                    toast.success(`${ok} user terhapus${failed > 0 ? `, ${failed} gagal` : ""}`);
+                    setSelected(new Set());
+                    invalidate();
+                  }}
+                  disabled={del.isPending}
+                >
+                  <Trash2 className="h-3.5 w-3.5 mr-1" />Hapus
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+                  Batal
+                </Button>
+              </div>
+            </div>
+          )}
+
+
           {/* Table */}
           <div className="rounded-md border overflow-x-auto">
             <Table>
