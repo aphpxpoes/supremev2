@@ -135,6 +135,62 @@ function PengaturanPembelajaranPage() {
     onError: (e: any) => toast.error(e.message),
   });
 
+  const importM = useMutation({
+    mutationFn: (rows: { rombel: string; mapel: string; guru: string }[]) =>
+      importFn({ data: { rows } }),
+    onSuccess: (r: any) => {
+      if (r.inserted > 0) toast.success(`${r.inserted} data berhasil diimpor`);
+      if (r.failed > 0) {
+        toast.error(`${r.failed} baris gagal`, {
+          description: (r.errors ?? []).slice(0, 5).map((e: any) => `Baris ${e.row}: ${e.message}`).join("\n"),
+        });
+      }
+      invalidate();
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const downloadTemplate = () => {
+    const sampleRombel = (refs?.rombel ?? [])[0]?.name ?? "X TKJ 1";
+    const sampleMapel = (refs?.mapel ?? [])[0]?.nama ?? "Matematika";
+    const sampleGuru = (refs?.guru ?? [])[0]?.nip ?? (refs?.guru ?? [])[0]?.nama ?? "198001012005011001";
+    const ws = XLSX.utils.aoa_to_sheet([
+      ["Rombel", "Mata Pelajaran", "Guru (NIP atau Nama)"],
+      [sampleRombel, sampleMapel, sampleGuru],
+    ]);
+    ws["!cols"] = [{ wch: 24 }, { wch: 32 }, { wch: 28 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Template");
+    XLSX.writeFile(wb, "template-rombel-mata-pelajaran.xlsx");
+    toast.success("Template diunduh");
+  };
+
+  const handleImportFile = async (file: File) => {
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json<any>(ws, { defval: "" });
+      const parsed = rows
+        .map((r) => {
+          const rombel = String(r["Rombel"] ?? r["rombel"] ?? "").trim();
+          const mapel = String(r["Mata Pelajaran"] ?? r["mapel"] ?? r["Mapel"] ?? "").trim();
+          const guru = String(
+            r["Guru (NIP atau Nama)"] ?? r["Guru"] ?? r["guru"] ?? r["NIP"] ?? r["nip"] ?? "",
+          ).trim();
+          return { rombel, mapel, guru };
+        })
+        .filter((r) => r.rombel && r.mapel && r.guru);
+      if (parsed.length === 0) {
+        toast.error("File kosong atau format tidak dikenali");
+        return;
+      }
+      importM.mutate(parsed);
+    } catch (e: any) {
+      toast.error("Gagal membaca file: " + (e?.message ?? "unknown"));
+    }
+  };
+
   const total = list?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
