@@ -19,7 +19,7 @@ import {
   getPembelajaranSettings, saveDeadline, setKbmQrValidation,
   listPembelajaranRefs, listRombelMapel, createRombelMapel,
   softDeleteRombelMapel, restoreRombelMapel, purgeRombelMapel,
-  softDeleteAllRombelMapel, bulkImportRombelMapel,
+  softDeleteAllRombelMapel, emptyTrashRombelMapel, bulkImportRombelMapel,
 } from "@/lib/pengaturan-pembelajaran.functions";
 import * as XLSX from "xlsx";
 import { useRef } from "react";
