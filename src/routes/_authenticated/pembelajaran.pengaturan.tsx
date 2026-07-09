@@ -569,13 +569,14 @@ function TambahDialog({
 
 // ================ Trash Dialog ================
 function TrashDialog({
-  open, onOpenChange, listFn, restoreFn, purgeFn, onChange,
+  open, onOpenChange, listFn, restoreFn, purgeFn, emptyTrashM, onChange,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   listFn: any;
   restoreFn: any;
   purgeFn: any;
+  emptyTrashM: any;
   onChange: () => void;
 }) {
   const qc = useQueryClient();
@@ -584,6 +585,12 @@ function TrashDialog({
     queryFn: () => listFn({ data: { trashed: true, page: 1, pageSize: 100 } }),
     enabled: open,
   });
+
+  const handleEmptyTrash = () => {
+    if (confirm("Kosongkan tempat sampah? Semua data yang ada di tempat sampah akan dihapus permanen dan tidak dapat dipulihkan.")) {
+      emptyTrashM.mutate();
+    }
+  };
 
   const restore = useMutation({
     mutationFn: (id: string) => restoreFn({ data: { id } }),
