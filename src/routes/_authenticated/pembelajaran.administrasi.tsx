@@ -202,7 +202,7 @@ function AdministrasiPage() {
           <div className="font-medium">Cara Input Berkas</div>
           <p className="text-xs text-muted-foreground">
             Anda dapat <span className="font-medium">mengunggah file langsung</span> (PDF/DOCX/XLSX, maks 25 MB)
-            atau memasukkan <span className="font-medium">link</span> dari Xpoes Cloud / Google Drive.
+            atau memasukkan <span className="font-medium">link</span> dari Google Drive / layanan penyimpanan lainnya.
           </p>
           <div className="text-xs">
             <div className="font-medium mt-2">Jika Menggunakan Google Drive:</div>
@@ -545,7 +545,7 @@ function DocInput({ rmpId, field, label, value, onChange }: {
         <Input
           value={isStorage ? "" : value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="Tempel link (Drive/Xpoes Cloud) …"
+          placeholder="Tempel link (Google Drive / lainnya) …"
           disabled={isStorage || uploading}
           className="flex-1 h-9"
         />
