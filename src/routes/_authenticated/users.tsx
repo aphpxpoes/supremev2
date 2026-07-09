@@ -143,9 +143,40 @@ function UsersPage() {
     onError: (e: any) => toast.error(e.message),
   });
 
+  const visibleIds = (page1?.rows ?? []).map((u: any) => u.id);
+  const allVisibleSelected = visibleIds.length > 0 && visibleIds.every((id: string) => selected.has(id));
+  const someVisibleSelected = visibleIds.some((id: string) => selected.has(id)) && !allVisibleSelected;
+  const selectedCount = selected.size;
+
+  useEffect(() => {
+    setSelected(new Set());
+  }, [search, role, status, sort, pageSize]);
+
+  const toggleSelectAll = () => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (allVisibleSelected) {
+        visibleIds.forEach((id: string) => next.delete(id));
+      } else {
+        visibleIds.forEach((id: string) => next.add(id));
+      }
+      return next;
+    });
+  };
+
+  const toggleSelectRow = (id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
   const resetFilters = () => {
     setSearch(""); setRole("all"); setStatus("all"); setSort("name_asc"); setPageSize(25); setPage(1);
   };
+
 
   const onlineCount = page1?.onlineCount ?? 0;
   const totalAll = page1?.totalAll ?? 0;
