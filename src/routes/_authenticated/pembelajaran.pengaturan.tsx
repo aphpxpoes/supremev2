@@ -235,12 +235,28 @@ function PengaturanPembelajaranPage() {
           <Button variant="outline" size="sm" onClick={() => setTrashOpen(true)}>
             <RotateCcw className="h-4 w-4 mr-2" />Tempat Sampah
           </Button>
-          <Button variant="outline" size="sm" disabled title="Segera hadir">
+          <Button variant="outline" size="sm" onClick={downloadTemplate}>
             <Download className="h-4 w-4 mr-2" />Download Template
           </Button>
-          <Button variant="outline" size="sm" disabled title="Segera hadir">
-            <Upload className="h-4 w-4 mr-2" />Import
+          <Button
+            variant="outline" size="sm"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={importM.isPending}
+          >
+            <Upload className="h-4 w-4 mr-2" />
+            {importM.isPending ? "Mengimpor…" : "Import"}
           </Button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".xlsx,.xls,.csv"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) handleImportFile(f);
+              e.target.value = "";
+            }}
+          />
           <Button size="sm" className="bg-blue-600 hover:bg-blue-700" onClick={() => setAddOpen(true)}>
             <Plus className="h-4 w-4 mr-2" />Tambah Data
           </Button>
