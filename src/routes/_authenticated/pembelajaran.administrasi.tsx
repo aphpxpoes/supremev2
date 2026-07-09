@@ -545,7 +545,7 @@ function DocInput({ rmpId, field, label, value, onChange }: {
         <Input
           value={isStorage ? "" : value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="Tempel link (Drive/Xpoes Cloud) …"
+          placeholder="Tempel link (Google Drive / lainnya) …"
           disabled={isStorage || uploading}
           className="flex-1 h-9"
         />
