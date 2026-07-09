@@ -50,6 +50,8 @@ function PengaturanPembelajaranPage() {
   const restoreFn = useServerFn(restoreRombelMapel);
   const purgeFn = useServerFn(purgeRombelMapel);
   const delAllFn = useServerFn(softDeleteAllRombelMapel);
+  const importFn = useServerFn(bulkImportRombelMapel);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Filters
   const [rombelId, setRombelId] = useState("all");
