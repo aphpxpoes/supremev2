@@ -389,7 +389,13 @@ function UsersPage() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/40">
-                  <TableHead className="w-10"></TableHead>
+                  <TableHead className="w-10">
+                    <Checkbox
+                      checked={allVisibleSelected ? true : someVisibleSelected ? "indeterminate" : false}
+                      onCheckedChange={toggleSelectAll}
+                      aria-label="Pilih semua user di halaman ini"
+                    />
+                  </TableHead>
                   <TableHead className="w-12">No</TableHead>
                   <TableHead>Nama</TableHead>
                   <TableHead>Email</TableHead>
@@ -406,7 +412,13 @@ function UsersPage() {
                 )}
                 {(page1?.rows ?? []).map((u: any, idx: number) => (
                   <TableRow key={u.id}>
-                    <TableCell><Checkbox /></TableCell>
+                    <TableCell>
+                      <Checkbox
+                        checked={selected.has(u.id)}
+                        onCheckedChange={() => toggleSelectRow(u.id)}
+                        aria-label={`Pilih ${u.full_name ?? u.email}`}
+                      />
+                    </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{(page - 1) * pageSize + idx + 1}</TableCell>
                     <TableCell className="font-medium">{u.full_name ?? "—"}</TableCell>
                     <TableCell className="text-sm text-blue-700">{u.email ?? "—"}</TableCell>
