@@ -12,14 +12,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   Settings, CalendarClock, QrCode, Plus, Trash2, Download, Upload, RotateCcw,
-  ChevronLeft, ChevronRight, ArrowUpDown, RefreshCw, ArchiveRestore,
+  ChevronLeft, ChevronRight, ArrowUpDown, RefreshCw, ArchiveRestore, Eraser,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
   getPembelajaranSettings, saveDeadline, setKbmQrValidation,
   listPembelajaranRefs, listRombelMapel, createRombelMapel,
   softDeleteRombelMapel, restoreRombelMapel, purgeRombelMapel,
-  softDeleteAllRombelMapel, bulkImportRombelMapel,
+  softDeleteAllRombelMapel, emptyTrashRombelMapel, bulkImportRombelMapel,
 } from "@/lib/pengaturan-pembelajaran.functions";
 import * as XLSX from "xlsx";
 import { useRef } from "react";
@@ -50,6 +50,7 @@ function PengaturanPembelajaranPage() {
   const restoreFn = useServerFn(restoreRombelMapel);
   const purgeFn = useServerFn(purgeRombelMapel);
   const delAllFn = useServerFn(softDeleteAllRombelMapel);
+  const emptyTrashFn = useServerFn(emptyTrashRombelMapel);
   const importFn = useServerFn(bulkImportRombelMapel);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -132,6 +133,15 @@ function PengaturanPembelajaranPage() {
   const delAllM = useMutation({
     mutationFn: () => delAllFn(),
     onSuccess: (r: any) => { toast.success(`${r.affected} data dipindahkan ke tempat sampah`); invalidate(); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const emptyTrashM = useMutation({
+    mutationFn: () => emptyTrashFn(),
+    onSuccess: (r: any) => {
+      toast.success(`${r.affected} data dihapus permanen dari tempat sampah`);
+      invalidate();
+    },
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -474,6 +484,7 @@ function PengaturanPembelajaranPage() {
         listFn={listFn}
         restoreFn={restoreFn}
         purgeFn={purgeFn}
+        emptyTrashM={emptyTrashM}
         onChange={invalidate}
       />
     </div>
@@ -558,13 +569,14 @@ function TambahDialog({
 
 // ================ Trash Dialog ================
 function TrashDialog({
-  open, onOpenChange, listFn, restoreFn, purgeFn, onChange,
+  open, onOpenChange, listFn, restoreFn, purgeFn, emptyTrashM, onChange,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   listFn: any;
   restoreFn: any;
   purgeFn: any;
+  emptyTrashM: any;
   onChange: () => void;
 }) {
   const qc = useQueryClient();
@@ -573,6 +585,12 @@ function TrashDialog({
     queryFn: () => listFn({ data: { trashed: true, page: 1, pageSize: 100 } }),
     enabled: open,
   });
+
+  const handleEmptyTrash = () => {
+    if (confirm("Kosongkan tempat sampah? Semua data yang ada di tempat sampah akan dihapus permanen dan tidak dapat dipulihkan.")) {
+      emptyTrashM.mutate();
+    }
+  };
 
   const restore = useMutation({
     mutationFn: (id: string) => restoreFn({ data: { id } }),
@@ -597,12 +615,25 @@ function TrashDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <RotateCcw className="h-4 w-4" /> Tempat Sampah
-          </DialogTitle>
-          <p className="text-sm text-muted-foreground">
-            Data yang dihapus dapat dipulihkan atau dihapus permanen.
-          </p>
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <DialogTitle className="flex items-center gap-2">
+                <RotateCcw className="h-4 w-4" /> Tempat Sampah
+              </DialogTitle>
+              <p className="text-sm text-muted-foreground">
+                Data yang dihapus dapat dipulihkan atau dihapus permanen.
+              </p>
+            </div>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleEmptyTrash}
+              disabled={emptyTrashM.isPending || (data?.total ?? 0) === 0}
+            >
+              <Eraser className="h-4 w-4 mr-2" />
+              {emptyTrashM.isPending ? "Mengosongkan…" : "Kosongkan Tempat Sampah"}
+            </Button>
+          </div>
         </DialogHeader>
         <div className="max-h-[60vh] overflow-y-auto rounded-md border">
           <Table>
