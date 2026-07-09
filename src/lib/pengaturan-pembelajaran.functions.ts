@@ -285,3 +285,15 @@ export const bulkImportRombelMapel = createServerFn({ method: "POST" })
     }
     return { inserted, failed: errors.length, errors: errors.slice(0, 50) };
   });
+
+export const emptyTrashRombelMapel = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { error, count } = await context.supabase
+      .from("rombel_mata_pelajaran")
+      .delete({ count: "exact" })
+      .not("deleted_at", "is", null);
+    if (error) throw new Error(error.message);
+    return { ok: true, affected: count ?? 0 };
+  });
+
