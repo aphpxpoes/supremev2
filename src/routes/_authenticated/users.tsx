@@ -573,6 +573,26 @@ function UsersPage() {
         onOpenChange={setBulkMenuOpen}
         onSaved={() => setSelected(new Set())}
       />
+
+      {/* Konfirmasi ekspor login */}
+      <Dialog open={confirmExport} onOpenChange={setConfirmExport}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Ekspor Informasi Login User</DialogTitle>
+          </DialogHeader>
+          <div className="text-sm space-y-2">
+            <p>Sistem akan <b>meng-reset password semua user</b> (kecuali akun Anda sendiri) menjadi password acak baru, lalu mengekspornya ke file Excel.</p>
+            <p className="text-destructive font-medium">Password lama akan hilang permanen. Semua user harus login menggunakan password baru dari file Excel.</p>
+            <p className="text-xs text-muted-foreground">Catatan: password asli tidak dapat diekspor karena tersimpan dalam bentuk hash terenkripsi (standar keamanan).</p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmExport(false)} disabled={exportingPw}>Batal</Button>
+            <Button variant="destructive" onClick={doExportPasswords} disabled={exportingPw}>
+              {exportingPw ? "Memproses…" : "Ya, Reset & Unduh Excel"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
