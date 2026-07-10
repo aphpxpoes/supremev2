@@ -242,6 +242,15 @@ function UsersPage() {
           </Dialog>
           <Button
             size="sm"
+            variant="outline"
+            onClick={() => setConfirmExport(true)}
+            disabled={exportingPw}
+            className="border-amber-300 text-amber-800 hover:bg-amber-50"
+          >
+            <KeyRound className="h-4 w-4 mr-2" />{exportingPw ? "Memproses…" : "Ekspor Login (Reset PW)"}
+          </Button>
+          <Button
+            size="sm"
             variant="destructive"
             onClick={() => { if (confirm("Force logout semua user? Mereka akan diminta login ulang.")) force.mutate(); }}
             disabled={force.isPending}
