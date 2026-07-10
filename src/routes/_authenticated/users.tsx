@@ -99,6 +99,38 @@ function UsersPage() {
   const toggleFn = useServerFn(toggleUserActive);
   const bulkFn = useServerFn(bulkSetAllActive);
   const forceFn = useServerFn(forceLogoutAll);
+  const bulkResetFn = useServerFn(bulkResetPasswordsExport);
+  const [exportingPw, setExportingPw] = useState(false);
+  const [confirmExport, setConfirmExport] = useState(false);
+
+  const doExportPasswords = async () => {
+    setExportingPw(true);
+    try {
+      const res: any = await bulkResetFn({ data: {} });
+      const rows = res.rows ?? [];
+      if (rows.length === 0) {
+        toast.error("Tidak ada user untuk diekspor");
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(rows.map((r: any) => ({
+        Nama: r.full_name, Email: r.email, "Password Baru": r.password,
+        NIP: r.nip, NIS: r.nis, Status: r.status,
+      })));
+      ws["!cols"] = [{ wch: 28 }, { wch: 30 }, { wch: 18 }, { wch: 20 }, { wch: 20 }, { wch: 12 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "User Login");
+      const ts = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+      XLSX.writeFile(wb, `user-login-${ts}.xlsx`);
+      toast.success(`${rows.length} password direset & diekspor`);
+      invalidate();
+    } catch (e: any) {
+      toast.error(e.message ?? "Gagal ekspor");
+    } finally {
+      setExportingPw(false);
+      setConfirmExport(false);
+    }
+  };
+
 
   const { data: page1 } = useSuspenseQuery({
     queryKey: ["users", { search, role, status, sort, page, pageSize }],
