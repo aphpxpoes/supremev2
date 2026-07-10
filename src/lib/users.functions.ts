@@ -247,6 +247,51 @@ export const userSummary = createServerFn({ method: "GET" })
     return { total, active, inactive: total - active, byRole, online };
   });
 
+function genPassword(len = 10) {
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+  let out = "";
+  const arr = new Uint32Array(len);
+  crypto.getRandomValues(arr);
+  for (let i = 0; i < len; i++) out += chars[arr[i] % chars.length];
+  return out;
+}
+
+export const bulkResetPasswordsExport = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({
+    ids: z.array(z.string().uuid()).optional(),
+    passwordLength: z.number().min(8).max(32).optional(),
+  }).optional().parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let q = supabaseAdmin.from("profiles").select("id, email, full_name, nip, nis");
+    if (data?.ids && data.ids.length > 0) q = q.in("id", data.ids);
+    const { data: profs, error } = await q;
+    if (error) throw new Error(error.message);
+    const targets = (profs ?? []).filter((p: any) => p.id !== context.userId && p.email);
+    const rows: Array<{ email: string; password: string; full_name: string; nip: string; nis: string; status: string }> = [];
+    const len = data?.passwordLength ?? 10;
+    for (const p of targets) {
+      const pw = genPassword(len);
+      const { error: uerr } = await supabaseAdmin.auth.admin.updateUserById((p as any).id, { password: pw });
+      rows.push({
+        email: (p as any).email,
+        password: uerr ? "" : pw,
+        full_name: (p as any).full_name ?? "",
+        nip: (p as any).nip ?? "",
+        nis: (p as any).nis ?? "",
+        status: uerr ? `GAGAL: ${uerr.message}` : "OK",
+      });
+    }
+    await supabaseAdmin.from("activity_logs").insert({
+      user_id: context.userId,
+      action: "bulk_reset_passwords_export",
+      description: `Reset & export password untuk ${rows.length} user`,
+    });
+    return { rows, total: rows.length };
+  });
+
 export const listUserActivity = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({

@@ -20,8 +20,9 @@ import {
 import { toast } from "sonner";
 import {
   listUsers, createUser, updateUser, deleteUser, resetPassword, userSummary,
-  toggleUserActive, bulkSetAllActive, forceLogoutAll, listUserActivity,
+  toggleUserActive, bulkSetAllActive, forceLogoutAll, listUserActivity, bulkResetPasswordsExport,
 } from "@/lib/users.functions";
+import * as XLSX from "xlsx";
 import { MenuAccessDialog, BulkMenuAccessDialog } from "@/components/menu-access-dialogs";
 
 export const Route = createFileRoute("/_authenticated/users")({
@@ -98,6 +99,38 @@ function UsersPage() {
   const toggleFn = useServerFn(toggleUserActive);
   const bulkFn = useServerFn(bulkSetAllActive);
   const forceFn = useServerFn(forceLogoutAll);
+  const bulkResetFn = useServerFn(bulkResetPasswordsExport);
+  const [exportingPw, setExportingPw] = useState(false);
+  const [confirmExport, setConfirmExport] = useState(false);
+
+  const doExportPasswords = async () => {
+    setExportingPw(true);
+    try {
+      const res: any = await bulkResetFn({ data: {} });
+      const rows = res.rows ?? [];
+      if (rows.length === 0) {
+        toast.error("Tidak ada user untuk diekspor");
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(rows.map((r: any) => ({
+        Nama: r.full_name, Email: r.email, "Password Baru": r.password,
+        NIP: r.nip, NIS: r.nis, Status: r.status,
+      })));
+      ws["!cols"] = [{ wch: 28 }, { wch: 30 }, { wch: 18 }, { wch: 20 }, { wch: 20 }, { wch: 12 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "User Login");
+      const ts = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+      XLSX.writeFile(wb, `user-login-${ts}.xlsx`);
+      toast.success(`${rows.length} password direset & diekspor`);
+      invalidate();
+    } catch (e: any) {
+      toast.error(e.message ?? "Gagal ekspor");
+    } finally {
+      setExportingPw(false);
+      setConfirmExport(false);
+    }
+  };
+
 
   const { data: page1 } = useSuspenseQuery({
     queryKey: ["users", { search, role, status, sort, page, pageSize }],
@@ -207,6 +240,15 @@ function UsersPage() {
               loading={create.isPending || upd.isPending}
             />
           </Dialog>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setConfirmExport(true)}
+            disabled={exportingPw}
+            className="border-amber-300 text-amber-800 hover:bg-amber-50"
+          >
+            <KeyRound className="h-4 w-4 mr-2" />{exportingPw ? "Memproses…" : "Ekspor Login (Reset PW)"}
+          </Button>
           <Button
             size="sm"
             variant="destructive"
@@ -531,6 +573,26 @@ function UsersPage() {
         onOpenChange={setBulkMenuOpen}
         onSaved={() => setSelected(new Set())}
       />
+
+      {/* Konfirmasi ekspor login */}
+      <Dialog open={confirmExport} onOpenChange={setConfirmExport}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Ekspor Informasi Login User</DialogTitle>
+          </DialogHeader>
+          <div className="text-sm space-y-2">
+            <p>Sistem akan <b>meng-reset password semua user</b> (kecuali akun Anda sendiri) menjadi password acak baru, lalu mengekspornya ke file Excel.</p>
+            <p className="text-destructive font-medium">Password lama akan hilang permanen. Semua user harus login menggunakan password baru dari file Excel.</p>
+            <p className="text-xs text-muted-foreground">Catatan: password asli tidak dapat diekspor karena tersimpan dalam bentuk hash terenkripsi (standar keamanan).</p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmExport(false)} disabled={exportingPw}>Batal</Button>
+            <Button variant="destructive" onClick={doExportPasswords} disabled={exportingPw}>
+              {exportingPw ? "Memproses…" : "Ya, Reset & Unduh Excel"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
