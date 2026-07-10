@@ -20,8 +20,9 @@ import {
 import { toast } from "sonner";
 import {
   listUsers, createUser, updateUser, deleteUser, resetPassword, userSummary,
-  toggleUserActive, bulkSetAllActive, forceLogoutAll, listUserActivity,
+  toggleUserActive, bulkSetAllActive, forceLogoutAll, listUserActivity, bulkResetPasswordsExport,
 } from "@/lib/users.functions";
+import * as XLSX from "xlsx";
 import { MenuAccessDialog, BulkMenuAccessDialog } from "@/components/menu-access-dialogs";
 
 export const Route = createFileRoute("/_authenticated/users")({
